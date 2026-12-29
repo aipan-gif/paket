@@ -1,14 +1,14 @@
 // Bindaren på skärmen. Visar en kopia av samlingen som uppdateras med show().
 import { config } from "../config.js";
-import { cards, rarities, sets } from "../content/cards.js";
-import { binderPage } from "../engine/binder.js";
+import { cards, misprints, rarities, sets } from "../content/cards.js";
+import { binderPage, misprintPage } from "../engine/binder.js";
 import { spares } from "../engine/game.js";
 import { $, el } from "./dom.js";
 import { art } from "./art.js";
 import { cardFace } from "./cardview.js";
 
 export function createBinder(actions) {
-  let shown = { owned: {}, loaded: {}, toploaders: 0 };
+  let shown = { owned: {}, loaded: {}, misprints: {}, toploaders: 0 };
   let set = Object.keys(sets)[0];
   let page = 0;
   let locked = false; // inga byten medan kort väntar på att vändas
@@ -19,12 +19,13 @@ export function createBinder(actions) {
     return button;
   };
 
-  function detail({ card, owned, loaded }) {
+  function detail({ card, owned, loaded, misprint }) {
     const body = $("detail-body");
-    if (!owned) {
+    if (misprint) body.replaceChildren(cardFace(card, owned > 1 ? `×${owned}` : "", misprint));
+    else if (!owned) {
       const cost = config.tradeCost[card.rarity];
       body.replaceChildren(el("p", { textContent: `${rarities[card.rarity]} kort som du saknar.` }),
-        action(`Byt ${cost} dubbletter`, spares(shown) < cost, () => actions.trade(card.id)));
+        action(`Byt ${cost} dubbletter`, spares(shown, config.packs[card.set].price) < cost, () => actions.trade(card.id)));
     } else {
       const face = cardFace(card, owned > 1 ? `×${owned}` : "");
       body.replaceChildren(loaded ? el("div", { className: "sleeve" }, face) : face);
@@ -36,23 +37,29 @@ export function createBinder(actions) {
   }
 
   function pocket(slot) {
-    const { card, number, owned, loaded } = slot;
+    const { card, number, owned, loaded, misprint } = slot;
     const button = el("button", { className: `pocket ${card.rarity}${owned ? "" : " missing"}${loaded ? " sleeve" : ""}`, innerHTML: owned
       ? `${art(card.id)}<span>${card.name}</span><small>nr ${number}${owned > 1 ? ` · ×${owned}` : ""}</small>`
       : `<b>?</b><span>${rarities[card.rarity]}</span><small>nr ${number}</small>` });
+    if (misprint) {
+      button.className += ` mis-${misprint}`;
+      button.innerHTML = `${art(card.id)}<span>${card.name}</span><small>${misprints[misprint]}${owned > 1 ? ` · ×${owned}` : ""}</small>`;
+    }
     button.onclick = () => detail(slot);
     return button;
   }
 
   function draw() {
-    const view = binderPage(shown, cards, set, page);
+    const errors = set === "tryckfel";
+    const view = errors ? misprintPage(shown, cards, page) : binderPage(shown, cards, set, page);
     page = view.page;
-    $("tabs").replaceChildren(...Object.entries(sets).map(([id, name]) => {
+    $("tabs").replaceChildren(...Object.entries({ ...sets, tryckfel: "Tryckfel" }).map(([id, name]) => {
       const tab = el("button", { textContent: name, ariaPressed: String(id === set) });
       tab.onclick = () => { set = id; page = 0; draw(); };
       return tab;
     }));
-    $("binder-title").textContent = `${sets[set]}: ${view.found} av ${view.total}`;
+    $("binder-title").textContent = errors
+      ? `Tryckfel: ${view.found} hittade` : `${sets[set]}: ${view.found} av ${view.total}`;
     $("pockets").replaceChildren(...view.slots.map(pocket),
       ...Array.from({ length: view.empty }, () => el("div", { className: "empty" })));
     $("page-number").textContent = `Sida ${page + 1} av ${view.pages}`;
@@ -71,8 +78,8 @@ export function createBinder(actions) {
 
   return {
     show(state) {
-      const { owned, loaded, toploaders } = state;
-      const next = JSON.stringify({ owned, loaded, toploaders });
+      const { owned, loaded, misprints: errors, toploaders } = state;
+      const next = JSON.stringify({ owned, loaded, misprints: errors, toploaders });
       const changed = next !== JSON.stringify(shown);
       const wasLocked = locked;
       locked = false;

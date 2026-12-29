@@ -56,3 +56,14 @@ dialog form { margin-top:10px; }
 .sleeve { position:relative; box-shadow:0 0 0 3px rgb(190 215 235 / .9), 0 0 0 4px var(--ink), 0 4px 10px rgb(0 0 0 / .35); }
 .sleeve::after { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(115deg, transparent 30%, rgb(255 255 255 / .3) 40%, transparent 50%, transparent 68%, rgb(255 255 255 / .18) 74%, transparent 80%); }
 #detail-body .sleeve { margin:6px 6px 12px; }
+/* Paketen: en färg per serie. */
+.packs { display:grid; grid-template-columns:repeat(auto-fill, minmax(9.5rem, 1fr)); gap:8px; margin-bottom:12px; }
+.pack { --serie:var(--ink); display:flex; flex-direction:column; gap:2px; padding:.8rem .4rem; border:3px solid var(--serie); border-top-width:14px; }
+.pack-garden { --serie:#a4552a; } .pack-skogen { --serie:#3f7a45; } .pack-vattnet { --serie:#2e7f96; }
+.pack-falten { --serie:#b9901f; } .pack-sagoriket { --serie:#9e2b1f; } .pack-gudarna { --serie:#6b4a9e; }
+.value { border-top:1px solid var(--frame); padding-top:.3rem; font-weight:bold; }
+/* Tryckfel. */
+.mis-spegelvand svg { transform:scaleX(-1); }
+.mis-forskjutet svg { filter:drop-shadow(7px 4px 0 var(--red)); }
+.mis-felfargad svg, .mis-felfargad svg .line { fill:#c2378f; stroke:#c2378f; }
+.mis-felfargad svg .line { fill:none; }

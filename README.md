@@ -10,4 +10,8 @@ Korten samlas i en bindare, som öppnas med knappen Bindaren och har en flik per
 
 Butiken har en egen knapp. Där köps toploaders, en eller tio åt gången. Sällsynta och legendariska kort kan sättas i dem från bindaren. De ändrar bara utseendet och kan flyttas. Priserna står i `src/config.js`.
 
-Prototypen har samlingen Sagoriket och ett paket. Siffrorna i `src/config.js` är förslag. Kortbilderna är platshållare.
+Sex samlingar med ett paket var, alla synliga från start. Varje kort har ett säljvärde efter sällsynthet och samling, och dubbletter säljs för att köpa nya paket. Byten mot saknade kort räknar bara dubbletter från lika dyra eller dyrare samlingar.
+
+Ibland har ett kort tryckfel. Sådana hamnar under fliken Tryckfel och kan inte säljas.
+
+Siffrorna i `src/config.js` är förslag. Kortbilderna är platshållare.

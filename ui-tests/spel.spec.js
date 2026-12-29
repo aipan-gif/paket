@@ -1,16 +1,22 @@
 import { test, expect } from "playwright/test";
 
+// Fast slump, så att inget test råkar få tryckfel.
+test.beforeEach(({ page }) => page.addInitScript(() => { Math.random = () => 0.5; }));
+
 test("öppna paket, vänd korten och spara", async ({ page }) => {
   await page.goto("/");
-  await page.locator("#open").click();
+  await expect(page.locator(".pack")).toHaveCount(6);
+  await page.locator("#test-coins").click();
+  await page.locator(".pack-garden").click();
   await expect(page.locator(".back")).toHaveCount(3);
-  await expect(page.locator("#open")).toBeDisabled();
-  await expect(page.locator("#pockets .missing")).toHaveCount(4);
+  await expect(page.locator(".pack-garden")).toBeDisabled();
+  await expect(page.locator("#pockets .missing")).toHaveCount(2);
   for (let i = 0; i < 3; i++) await page.locator(".back").first().click();
   await expect(page.locator("#table .card")).toHaveCount(3);
-  await expect(page.locator("#pockets .missing")).not.toHaveCount(4);
+  await expect(page.locator("#table .value").first()).toHaveText("Värde: 10 mynt");
+  await expect(page.locator("#pockets .missing")).not.toHaveCount(2);
   await page.reload();
-  await expect(page.locator("#coins")).toHaveText("200");
+  await expect(page.locator("#coins")).toHaveText("1250");
 });
 
 test("gåvan ger mynt en gång", async ({ page }) => {
@@ -27,12 +33,13 @@ test("kistan, försäljning och byte", async ({ page }) => {
   await page.locator("#chest").click();
   await expect(page.locator("#coins")).toHaveText("20");
   await page.locator("#to-binder").click();
+  await page.getByRole("button", { name: "Sagoriket" }).click();
   await page.locator("#pockets .missing.ovanlig").click();
   await page.getByRole("button", { name: "Byt 8 dubbletter" }).click();
   await expect(page.locator("#binder-title")).toContainText("2 av 4");
   await page.locator("#binder-view .to-home").click();
   await page.locator("#sell").click();
-  await expect(page.locator("#coins")).toHaveText("30");
+  await expect(page.locator("#coins")).toHaveText("70");
 });
 
 test("fickan visar kortet stort", async ({ page }) => {
@@ -42,6 +49,7 @@ test("fickan visar kortet stort", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#binder-view")).toBeHidden();
   await page.locator("#to-binder").click();
+  await page.getByRole("button", { name: "Sagoriket" }).click();
   await expect(page.locator("#home-view")).toBeHidden();
   await expect(page.locator("#pockets > *")).toHaveCount(9);
   await expect(page.locator("#next")).toBeDisabled();
@@ -71,12 +79,27 @@ test("köp toploaders, sätt i ett kort och ta ur det", async ({ page }) => {
   await expect(page.locator("#coins")).toHaveText("0");
   await page.locator("#shop-view .to-home").click();
   await page.locator("#to-binder").click();
+  await page.getByRole("button", { name: "Sagoriket" }).click();
   await page.getByRole("button", { name: /Zmej/ }).click();
   await page.getByRole("button", { name: "Sätt i toploader (11 lediga)" }).click();
   await expect(page.locator("#pockets .sleeve")).toHaveCount(1);
   await page.reload();
   await page.locator("#to-binder").click();
+  await page.getByRole("button", { name: "Sagoriket" }).click();
   await page.locator("#pockets .sleeve").click();
   await page.getByRole("button", { name: "Ta ur toploadern" }).click();
   await expect(page.locator("#pockets .sleeve")).toHaveCount(0);
+});
+
+test("tryckfel hamnar på egen flik och kan inte säljas", async ({ page }) => {
+  await page.addInitScript(() => { Math.random = () => 0; });
+  await page.goto("/");
+  await page.locator(".pack-garden").click();
+  for (let i = 0; i < 3; i++) await page.locator(".back").first().click();
+  await expect(page.locator("#table .value").first()).toContainText("Kan inte säljas");
+  await expect(page.locator("#sell")).toBeDisabled();
+  await page.locator("#to-binder").click();
+  await page.getByRole("button", { name: "Tryckfel", exact: true }).click();
+  await expect(page.locator("#binder-title")).toHaveText("Tryckfel: 1 hittade");
+  await expect(page.locator("#pockets .mis-spegelvand")).toHaveCount(1);
 });

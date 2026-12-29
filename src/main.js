@@ -4,6 +4,7 @@ import { newGame, openPack, sellSpares, tradeFor } from "./engine/game.js";
 import { addTestCoins, emptyChest, takeGift } from "./engine/money.js";
 import { load, save } from "./ui/storage.js";
 import { renderHome } from "./ui/home.js";
+import { Packs } from "./ui/packs.js";
 import { Shop } from "./ui/shop.js";
 import { buyToploaders, insertCard, removeCard } from "./engine/toploader.js";
 import { showView } from "./ui/views.js";
@@ -22,12 +23,24 @@ const binder = createBinder({
 });
 const shop = new Shop({ buy: bundle => act(buyToploaders(state, bundle)) });
 
+const packs = new Packs(set => {
+  const result = openPack(state, set);
+  if (result.ok) {
+    binder.lock();
+    hidden = result.events.length;
+    $("table").replaceChildren(...result.events.map(({ id, misprint, isNew }) =>
+      cardBack(cards.find(c => c.id === id), misprint ? "Tryckfel!" : isNew ? "Ny!" : "Dubblett", misprint,
+        () => { hidden -= 1; render(); })));
+  }
+  act(result);
+});
+
 function render() {
   renderHome(state, Date.now(), today());
   shop.render(state);
   // Bindaren väntar tills alla kort är vända, så att den inte avslöjar dem.
   if (!hidden) binder.show(state);
-  $("open").disabled ||= hidden > 0;
+  packs.render(state.coins, hidden > 0);
   if (hidden) Object.assign($("sell"), { textContent: "Sälj dubbletter", disabled: true });
 }
 
@@ -37,17 +50,6 @@ function act(result) {
   render();
 }
 
-$("open").onclick = () => {
-  const result = openPack(state, "sagor");
-  if (result.ok) {
-    binder.lock();
-    hidden = result.events.length;
-    $("table").replaceChildren(...result.events.map(event =>
-      cardBack(cards.find(c => c.id === event.id), event.isNew ? "Ny!" : "Dubblett",
-        () => { hidden -= 1; render(); })));
-  }
-  act(result);
-};
 $("gift").onclick = () => act(takeGift(state, today()));
 $("chest").onclick = () => act(emptyChest(state, Date.now()));
 $("sell").onclick = () => act(sellSpares(state));

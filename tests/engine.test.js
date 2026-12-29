@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { config } from "../src/config.js";
 import { cards } from "../src/content/cards.js";
 import { drawPack } from "../src/engine/pack.js";
-import { newGame, openPack, sellSpares, tradeFor, spares } from "../src/engine/game.js";
+import { newGame, openPack, sellSpares, tradeFor, spares, sparesValue } from "../src/engine/game.js";
 import { chestCoins, emptyChest, takeGift } from "../src/engine/money.js";
 
 const minute = 60000;
@@ -11,34 +11,47 @@ const minute = 60000;
 test("alla kort har text och känd sällsynthet", () => {
   for (const c of cards) assert.ok(c.text && config.weights[c.rarity], c.id);
 });
-test("paketet ger rätt antal kort, låg slump ger vanliga", () => {
-  assert.deepEqual(drawPack("sagor", () => 0), ["babajaga", "babajaga", "babajaga"]);
-  assert.equal(drawPack("sagor", () => 0.999)[0], "kosjtjej");
+const mid = () => 0.5; // vanligt kort utan tryckfel
+
+test("paketet ger rätt antal kort ur sin samling", () => {
+  assert.deepEqual(drawPack("sagoriket", mid).map(c => c.id), ["babajaga", "babajaga", "babajaga"]);
+  assert.equal(drawPack("sagoriket", () => 0.999)[0].id, "kosjtjej");
+  for (const set of Object.keys(config.packs)) assert.equal(drawPack(set, mid).length, config.packs[set].cards, set);
 });
 test("öppna kostar pengar och markerar nya kort", () => {
   const s = newGame(0);
-  const r = openPack(s, "sagor", () => 0);
-  assert.equal(s.coins, config.startCoins - 100);
+  const r = openPack(s, "garden", mid);
+  assert.equal(s.coins, config.startCoins - config.packs.garden.price);
   assert.deepEqual(r.events.map(e => e.isNew), [true, false, false]);
 });
 test("utan råd händer inget", () => {
-  const s = { ...newGame(0), coins: 99 };
-  assert.equal(openPack(s, "sagor").ok, false);
-  assert.equal(s.coins, 99);
+  const s = { ...newGame(0), coins: 49 };
+  assert.equal(openPack(s, "garden").ok, false);
+  assert.equal(s.coins, 49);
 });
-test("försäljning behåller ett av varje", () => {
-  const s = { ...newGame(0), coins: 0, owned: { babajaga: 3, zmej: 1 } };
+test("säljvärdet beror på sällsynthet och samling, och ett av varje behålls", () => {
+  const s = { ...newGame(0), coins: 0, owned: { domovoj: 3, babajaga: 2, zmej: 1 } };
+  assert.equal(sparesValue(s), 2 * 10 + 50);
   sellSpares(s);
-  assert.deepEqual([s.coins, s.owned.babajaga, s.owned.zmej], [20, 1, 1]);
+  assert.deepEqual([s.coins, s.owned.domovoj, s.owned.babajaga, s.owned.zmej], [70, 1, 1, 1]);
   assert.equal(sellSpares(s).ok, false);
 });
-test("byte ger saknat kort och tar de billigaste dubbletterna", () => {
-  const s = { ...newGame(0), owned: { babajaga: 6, zmej: 2 } };
+test("tryckfel sparas för sig och går inte att sälja", () => {
+  const s = newGame(0);
+  const r = openPack(s, "garden", () => 0);
+  assert.equal(r.events[0].misprint, "spegelvand");
+  assert.deepEqual(s.misprints, { "domovoj:spegelvand": 3 });
+  assert.deepEqual(s.owned, {});
+  assert.equal(sellSpares(s).ok, false);
+});
+test("byte räknar bara dubbletter från lika dyra eller dyrare samlingar", () => {
+  const s = { ...newGame(0), owned: { domovoj: 30, babajaga: 1 } };
   assert.equal(tradeFor(s, "eldfageln").ok, false);
   s.owned.babajaga = 9;
   assert.equal(tradeFor(s, "eldfageln").ok, true);
-  assert.deepEqual([s.owned.babajaga, s.owned.zmej, s.owned.eldfageln, spares(s)], [1, 2, 1, 1]);
-  assert.equal(tradeFor(s, "eldfageln").ok, false);
+  assert.deepEqual([s.owned.babajaga, s.owned.domovoj, spares(s)], [1, 30, 29]);
+  s.owned.babajaga = 9;
+  assert.equal(tradeFor(s, "lesjij").ok, true); // Sagoriket räcker till Skogen
 });
 test("kistan fylls, har ett tak och sparar påbörjad tid", () => {
   const s = newGame(0);
