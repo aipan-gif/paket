@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paketöppnaren</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header><h1>Paketöppnaren</h1><p class="purse"><span id="coins">0</span> mynt</p></header>
+  <nav>
+    <button id="gift">Dagens gåva</button>
+    <button id="chest">Töm kistan</button>
+    <button id="sell">Sälj dubbletter</button>
+  </nav>
+  <section class="opening">
+    <button id="open">Öppna paket</button>
+    <p id="message" role="status"></p>
+    <div id="table" class="grid"></div>
+  </section>
+  <h2 id="album-title">Albumet</h2>
+  <div id="album" class="grid"></div>
+</main>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

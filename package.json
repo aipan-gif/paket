@@ -1,0 +1,13 @@
+{
+  "name": "paketoppnaren",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prestart": "git pull --ff-only || echo Kunde inte hamta senaste versionen, startar den du har.",
+    "start": "node server.js",
+    "test": "node --test",
+    "test:ui": "playwright test",
+    "balans": "node tools/balance.js"
+  },
+  "devDependencies": { "playwright": "1.63.0" }
+}

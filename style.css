@@ -1,0 +1,29 @@
+/* Folkkonst: linneduk, sot och krapprött. Ramfärgen visar sällsynthet. */
+:root { --bg:#e8e4d8; --paper:#f6f3e9; --ink:#1d1a17; --red:#9e2b1f; --vanlig:#6b6257; --ovanlig:#2f6b4a; --sallsynt:#245a96; --legendarisk:#b07d0c; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#17151a; --paper:#242027; --ink:#efe8da; --red:#e0685a; --vanlig:#9b9284; --ovanlig:#62b589; --sallsynt:#6ea8ea; --legendarisk:#e9b53c; color-scheme:dark; } }
+:root[data-theme="dark"] { --bg:#17151a; --paper:#242027; --ink:#efe8da; --red:#e0685a; --vanlig:#9b9284; --ovanlig:#62b589; --sallsynt:#6ea8ea; --legendarisk:#e9b53c; color-scheme:dark; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 Georgia, serif; }
+main { max-width:44rem; margin:auto; padding:1rem 16px 3rem; }
+header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; border-bottom:6px double var(--red); }
+h1 { color:var(--red); margin:.3rem 0; } h3 { margin:.3rem 0 0; }
+.purse { font-size:1.3rem; font-variant-numeric:tabular-nums; }
+nav { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+button { font:inherit; color:var(--ink); background:var(--paper); border:2px solid var(--ink); padding:.4rem .8rem; cursor:pointer; }
+button:disabled { opacity:.45; cursor:default; }
+button:focus-visible { outline:3px solid var(--sallsynt); }
+.opening { text-align:center; }
+#open { background:var(--red); color:var(--paper); font-size:1.15rem; padding:.7rem 1.4rem; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(9.5rem, 1fr)); gap:10px; }
+.card, .back { --frame:var(--vanlig); position:relative; min-height:17rem; box-sizing:border-box; background:var(--paper); border:4px solid var(--frame); outline:1px solid var(--frame); outline-offset:-8px; padding:14px 12px; text-align:center; }
+.ovanlig { --frame:var(--ovanlig); } .sallsynt { --frame:var(--sallsynt); } .legendarisk { --frame:var(--legendarisk); }
+.card p { margin:.3rem 0; font-size:.85rem; } .rarity { color:var(--frame); font-weight:bold; }
+.card svg { width:100%; height:7rem; fill:var(--ink); }
+.card svg .cut { fill:var(--paper); }
+.card svg .line { fill:none; stroke:var(--ink); stroke-width:3; } .card svg .thick { stroke-width:7; }
+.badge { position:absolute; top:10px; right:10px; background:var(--red); color:var(--paper); padding:0 .4rem; font-size:.8rem; }
+.back { font-size:1.3rem; background:repeating-linear-gradient(45deg, var(--paper) 0 9px, var(--bg) 9px 18px); }
+.back:not(.vanlig) { animation:glow 1s ease-in-out infinite alternate; }
+@keyframes glow { from { box-shadow:0 0 2px var(--frame); } to { box-shadow:0 0 22px 6px var(--frame); } }
+@media (prefers-reduced-motion: reduce) { .back:not(.vanlig) { animation:none; box-shadow:0 0 16px 4px var(--frame); } }
+.missing { display:flex; flex-direction:column; justify-content:center; align-items:center; border-style:dashed; }
+.missing b { font-size:3rem; color:var(--frame); }
