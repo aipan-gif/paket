@@ -4,6 +4,9 @@ Köp paket ur sex serier, avtäck korten, fyll albumet och sälj dubbletter i f�
 
 På Windows: dubbelklicka på `Starta.bat`. Annars `npm start`. Tester: `npm test`, gränssnittstester: `npm run test:ui` (kör först `npm install` och `npx playwright install chromium`). Balans: `npm run balans`.
 
+## Verkstaden
+Spelaren kan göra egna set med 6–30 kort, rita eller importera bilder och dela setet som en setkod. Paketpriset räknas ut efter korternas sällsynthet. Egna set ger inga mynt och ingår inte i ritualen. Seten sparas i webbläsaren.
+
 ## Filer
 - `src/config.js`: alla siffror (priser, odds, kombo, robotar). De flesta är förslag.
 - `src/content/catalog.js`: de 72 grundkorten och 6 gudakorten

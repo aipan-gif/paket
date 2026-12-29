@@ -43,3 +43,16 @@ export const finishes = { standard: "Standard", hologram: "Hologram", polychrome
 export const misprints = {
   inverted: "Inverterat tryck", cmyk: "Färgförskjutning", swapped: "Förväxlat namn", nofoil: "Saknad folie"
 };
+
+// Spelarnas egna set läggs in i samma listor, så att resten av spelet hanterar dem som vanliga serier.
+const officialSeries = Object.keys(series);
+export function useCustomSets(sets) {
+  for (const id of Object.keys(series)) if (!officialSeries.includes(id)) delete series[id];
+  const cards = baseCards.filter(card => officialSeries.includes(card.seriesId));
+  for (const set of sets) {
+    series[set.id] = { name: set.name, custom: true, priceOre: set.priceOre };
+    cards.push(...set.cards.map(card => ({ ...card, seriesId: set.id })));
+  }
+  baseCards.splice(0, baseCards.length, ...cards);
+  allCards.splice(0, allCards.length, ...cards, ...godCards);
+}

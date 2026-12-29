@@ -20,7 +20,7 @@ export function performRitual(state, seriesId, { sacrifice = "none", rng = crypt
 
   const bonus = sacrifice === "none" ? {} : config.odds.sacrificeBonus;
   const odds = Object.fromEntries(Object.entries(config.odds.ritual).map(([k, v]) => [k, v + (bonus[k] || 0)]));
-  const ids = Object.keys(series);
+  const ids = Object.keys(series).filter(id => !series[id].custom);
   const cards = [pick(godCards, rng), drawCard(ids[below(ids.length, rng)], rng), drawCard(ids[below(ids.length, rng)], rng)];
   return done(...cards.map(card => {
     const instance = createInstance(state, card, { rng, now, odds });

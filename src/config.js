@@ -26,5 +26,7 @@ export const config = {
   toploader: { price: 25000, bundleSize: 10, bundlePrice: 200000, rarities: ["epic", "legendary"] },
   tradeCost: { common: 5, rare: 8, epic: 12, legendary: 20 },
   testMode: { enabled: true, ore: 100000 },
+  // Spelarnas egna set. Paketpriset räknas ut efter hur sällsynta korten är.
+  workshop: { minCards: 6, maxCards: 30, nameLength: 40, maxImageChars: 200000, image: { width: 480, height: 360 } },
   pocketsPerPage: 9
 };

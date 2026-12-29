@@ -29,16 +29,18 @@ export function drawCard(seriesId, rng = cryptoRng) {
   return pick(pool.filter(c => c.rarity === rarity), rng);
 }
 
+export const packPrice = seriesId => config.packPriceOre[seriesId] ?? series[seriesId]?.priceOre;
+
 export function buyPack(state, seriesId) {
   if (!series[seriesId]) return fail("Okänd serie");
-  if (!spend(state, config.packPriceOre[seriesId])) return fail("Du har inte råd med paketet");
+  if (!spend(state, packPrice(seriesId))) return fail("Du har inte råd med paketet");
   state.packs[seriesId] += 1;
   return done({ type: "bought", seriesId });
 }
 
 // Korten läggs i albumet direkt, så inget går förlorat om sidan stängs under avtäckningen.
 export function openPack(state, seriesId, options = {}) {
-  if (!(state.packs[seriesId] > 0)) return fail("Du har inget sådant paket");
+  if (!series[seriesId] || !(state.packs[seriesId] > 0)) return fail("Du har inget sådant paket");
   state.packs[seriesId] -= 1;
   const events = Array.from({ length: config.cardsPerPack }, () => {
     const card = drawCard(seriesId, options.rng);

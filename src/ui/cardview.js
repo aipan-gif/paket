@@ -15,8 +15,12 @@ export function cardName(instance) {
 // Bilden hämtas om den finns. Saknas den visas kortet utan, och vi frågar inte igen.
 const missing = new Set();
 function cardImage(cardId) {
+  const card = cardById(cardId);
+  // Egna set har bilden i kortet, de andra i assets/cards/.
+  const custom = series[card.seriesId]?.custom;
+  if (custom && !card.image) return null;
   if (missing.has(cardId)) return null;
-  const image = el("img", { className: "art", alt: "", loading: "lazy", src: `assets/cards/${cardId}.webp` });
+  const image = el("img", { className: "art", alt: "", loading: "lazy", src: card.image || `assets/cards/${cardId}.webp` });
   image.onerror = () => { missing.add(cardId); image.remove(); };
   return image;
 }
@@ -27,7 +31,7 @@ export function cardFace(state, instance) {
   return el("article", { className: "card" },
     cardImage(instance.cardId),
     el("h3", { textContent: cardName(instance) }),
-    el("p", { className: "sub", textContent: isGodCard ? "Gudakort" : series[seriesId].name }),
+    el("p", { className: "sub", textContent: isGodCard ? "Gudakort" : series[seriesId]?.name }),
     el("p", {},
       badge(rarities[rarity], rarity),
       finish !== "standard" && badge(finishIcon[finish] + finishes[finish]),

@@ -24,6 +24,7 @@ export class Album {
 
   render(state) {
     this.state = state;
+    if (!series[this.series]) this.series = Object.keys(series)[0]; // setet kan ha tagits bort
     $("tabs").replaceChildren(...Object.entries(tabs)
       .filter(([id]) => id !== "gods" || ritualKnown(state))
       .map(([id, name]) => button(name, () => this.go({ tab: id, page: 0 }), { ariaPressed: String(id === this.tab) })));

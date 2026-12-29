@@ -89,3 +89,37 @@ test("bilden visas när den finns, annars bara text", async ({ page }) => {
   await expect(page.locator("#pockets .card h3").first()).toHaveText("Eldfågeln");
   await expect(page.locator("#pockets img")).toHaveCount(1);
 });
+
+test("verkstaden: skapa set med ritad bild, köp paket, dela och ta bort", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Verkstaden" }).click();
+  await page.locator("#new-set").click();
+  await page.locator("#set-name").fill("Husets väsen");
+  for (let i = 1; i <= 6; i++) await page.getByLabel(`Namn på kort ${i}`).fill(`Väsen ${i}`);
+  await page.locator(".picture").first().click();
+  const red = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==", "base64");
+  await page.locator("#image-file").setInputFiles({ name: "rod.png", mimeType: "image/png", buffer: red });
+  await expect.poll(() => page.locator("canvas").evaluate(c => c.getContext("2d").getImageData(5, 5, 1, 1).data[1])).toBeLessThan(100);
+  await page.getByRole("button", { name: "Pensel" }).click();
+  await page.locator("#use-image").click();
+  await expect(page.locator(".thumb")).toHaveCount(1);
+  await page.locator("#save-set").click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  await page.reload();
+  await page.getByRole("button", { name: "Verkstaden" }).click();
+  await page.getByRole("button", { name: "Dela" }).click();
+  await expect(page.locator("#export-code")).toHaveValue(/Husets väsen/);
+  await page.getByRole("button", { name: "Butiken" }).click();
+  await expect(page.locator("#series > article")).toHaveCount(7);
+  const own = page.locator("#series > article").last();
+  await own.locator(".buy").click();
+  await own.locator(".open").click();
+  await page.locator("#reveal-next").click();
+  await expect(page.locator("#table .card")).toHaveCount(1);
+  await page.getByRole("button", { name: "Verkstaden" }).click();
+  await page.getByRole("button", { name: "Ta bort", exact: true }).click();
+  await page.locator(".confirm").click();
+  await page.getByRole("button", { name: "Butiken" }).click();
+  await expect(page.locator("#series > article")).toHaveCount(6);
+});

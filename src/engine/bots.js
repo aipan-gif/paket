@@ -1,5 +1,6 @@
 // Robotarna: ett steg per tick. Nivån låser upp funktionerna.
 import { config } from "../config.js";
+import { series } from "../content/catalog.js";
 import { excess } from "./album.js";
 import { feed } from "./combo.js";
 import { spend } from "./money.js";
@@ -21,7 +22,7 @@ export function botTick(state, options = {}) {
   const events = [];
   const run = result => events.push(...result.events);
   const ready = kind => unlocked(state, kind) && bots[`${kind}Enabled`];
-  const waiting = () => Object.keys(state.packs).find(id => state.packs[id] > 0);
+  const waiting = () => Object.keys(state.packs).find(id => series[id] && state.packs[id] > 0);
   if (ready("autoBuy") && !waiting()) run(buyPack(state, bots.buySeries));
   if (ready("autoOpen") && waiting()) run(openPack(state, waiting(), options));
   if (ready("autoFeed")) {

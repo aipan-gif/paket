@@ -1,11 +1,12 @@
 // Albumet: kortexemplar, dubbletter, byten och mynt.
 import { config } from "../config.js";
-import { baseCards, cardById } from "../content/catalog.js";
+import { baseCards, cardById, series } from "../content/catalog.js";
 import { done, fail } from "./result.js";
 
 export const instances = (state, cardId) => state.album[cardId] || [];
 export const owned = (state, cardId) => instances(state, cardId).filter(c => !c.misprint);
-export const all = state => Object.values(state.album).flat();
+// Kort ur set som inte finns kvar räknas inte, men raderas inte heller.
+export const all = state => Object.values(state.album).flat().filter(c => cardById(c.cardId));
 
 export function addInstance(state, instance) {
   if (all(state).some(c => c.instanceId === instance.instanceId)) return false;
@@ -24,7 +25,8 @@ export function mintCoins(state) {
   for (const [seriesId, progress] of Object.entries(state.series)) {
     const cards = baseCards.filter(c => c.seriesId === seriesId);
     progress.baseOwnedIds = cards.filter(c => owned(state, c.id).length).map(c => c.id);
-    if (!progress.coinMinted && progress.baseOwnedIds.length === cards.length) {
+    // Egna set ger inga mynt.
+    if (series[seriesId] && !series[seriesId].custom && !progress.coinMinted && progress.baseOwnedIds.length === cards.length) {
       progress.coinMinted = true;
       progress.coinsAvailable += 1;
     }
