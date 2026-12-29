@@ -3,7 +3,8 @@ import { cards } from "./content/cards.js";
 import { newGame, openPack, sellSpares, tradeFor } from "./engine/game.js";
 import { addTestCoins, emptyChest, takeGift } from "./engine/money.js";
 import { load, save } from "./ui/storage.js";
-import { renderShop } from "./ui/shop.js";
+import { renderHome } from "./ui/home.js";
+import { Shop } from "./ui/shop.js";
 import { buyToploaders, insertCard, removeCard } from "./engine/toploader.js";
 import { showView } from "./ui/views.js";
 import { showTestButton } from "./ui/testmode.js";
@@ -19,9 +20,11 @@ const binder = createBinder({
   insert: id => act(insertCard(state, id)),
   remove: id => act(removeCard(state, id))
 });
+const shop = new Shop({ buy: bundle => act(buyToploaders(state, bundle)) });
 
 function render() {
-  renderShop(state, Date.now(), today());
+  renderHome(state, Date.now(), today());
+  shop.render(state);
   // Bindaren väntar tills alla kort är vända, så att den inte avslöjar dem.
   if (!hidden) binder.show(state);
   $("open").disabled ||= hidden > 0;
@@ -48,11 +51,10 @@ $("open").onclick = () => {
 $("gift").onclick = () => act(takeGift(state, today()));
 $("chest").onclick = () => act(emptyChest(state, Date.now()));
 $("sell").onclick = () => act(sellSpares(state));
-$("buy-one").onclick = () => act(buyToploaders(state));
-$("buy-bundle").onclick = () => act(buyToploaders(state, true));
 
 $("to-binder").onclick = () => showView("binder");
 $("to-shop").onclick = () => showView("shop");
+for (const back of document.querySelectorAll(".to-home")) back.onclick = () => showView("home");
 showTestButton(() => act(addTestCoins(state)));
 
 save(state);

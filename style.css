@@ -46,7 +46,12 @@ dialog { width:min(17rem, 85vw); padding:12px; background:var(--bg); color:var(-
 dialog::backdrop { background:rgb(0 0 0 / .6); }
 dialog form { margin-top:10px; }
 #test-coins { border-style:dashed; }
-.shelf { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:12px; }
+/* Butiken: en ruta per vara. */
+.shop { margin-top:12px; }
+.shop h2 { border-bottom:6px double var(--red); padding-bottom:.4rem; }
+.ware { background:var(--paper); border:2px solid var(--ink); padding:12px; margin-bottom:12px; }
+.ware h3 { margin-top:0; }
+.offers { display:flex; flex-wrap:wrap; gap:8px; }
 /* Toploader: blank plast utanpå kortet. */
 .sleeve { position:relative; box-shadow:0 0 0 3px rgb(190 215 235 / .9), 0 0 0 4px var(--ink), 0 4px 10px rgb(0 0 0 / .35); }
 .sleeve::after { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(115deg, transparent 30%, rgb(255 255 255 / .3) 40%, transparent 50%, transparent 68%, rgb(255 255 255 / .18) 74%, transparent 80%); }

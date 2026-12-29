@@ -30,7 +30,7 @@ test("kistan, försäljning och byte", async ({ page }) => {
   await page.locator("#pockets .missing.ovanlig").click();
   await page.getByRole("button", { name: "Byt 8 dubbletter" }).click();
   await expect(page.locator("#binder-title")).toContainText("2 av 4");
-  await page.locator("#to-shop").click();
+  await page.locator("#binder-view .to-home").click();
   await page.locator("#sell").click();
   await expect(page.locator("#coins")).toHaveText("30");
 });
@@ -42,7 +42,7 @@ test("fickan visar kortet stort", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#binder-view")).toBeHidden();
   await page.locator("#to-binder").click();
-  await expect(page.locator("#shop-view")).toBeHidden();
+  await expect(page.locator("#home-view")).toBeHidden();
   await expect(page.locator("#pockets > *")).toHaveCount(9);
   await expect(page.locator("#next")).toBeDisabled();
   const color = locator => locator.evaluate(node => getComputedStyle(node).borderTopColor);
@@ -62,10 +62,14 @@ test("köp toploaders, sätt i ett kort och ta ur det", async ({ page }) => {
   await page.addInitScript(() => localStorage.getItem("paketoppnaren-1") || localStorage.setItem("paketoppnaren-1", JSON.stringify(
     { coins: 2250, owned: { zmej: 1 }, chestAt: Date.now(), giftDay: "", opened: 0 })));
   await page.goto("/");
+  await expect(page.locator("#buy-one")).toBeHidden();
+  await page.locator("#to-shop").click();
+  await expect(page.locator("#home-view")).toBeHidden();
   await page.locator("#buy-bundle").click();
   await page.locator("#buy-one").click();
   await expect(page.locator("#stock")).toHaveText("Lediga: 11");
   await expect(page.locator("#coins")).toHaveText("0");
+  await page.locator("#shop-view .to-home").click();
   await page.locator("#to-binder").click();
   await page.getByRole("button", { name: /Zmej/ }).click();
   await page.getByRole("button", { name: "Sätt i toploader (11 lediga)" }).click();

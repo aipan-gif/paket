@@ -9,19 +9,15 @@
 <body>
 <main>
   <header><h1>Paketöppnaren</h1><p class="purse"><span id="coins">0</span> mynt</p></header>
-  <div id="shop-view">
+  <div id="home-view">
   <nav>
     <button id="to-binder">Bindaren</button>
+    <button id="to-shop">Butiken</button>
     <button id="gift">Dagens gåva</button>
     <button id="chest">Töm kistan</button>
     <button id="sell">Sälj dubbletter</button>
     <button id="test-coins" hidden></button>
   </nav>
-  <div class="shelf" role="group" aria-label="Toploaders">
-    <button id="buy-one"></button>
-    <button id="buy-bundle"></button>
-    <span id="stock"></span>
-  </div>
   <section class="opening">
     <button id="open">Öppna paket</button>
     <p id="message" role="status"></p>
@@ -29,7 +25,7 @@
   </section>
   </div>
   <section id="binder-view" class="binder" aria-label="Kortbindare" hidden>
-    <button id="to-shop">‹ Tillbaka</button>
+    <button class="to-home">‹ Tillbaka</button>
     <div id="tabs" class="tabs"></div>
     <h2 id="binder-title">Bindaren</h2>
     <div id="pockets" class="pockets"></div>
@@ -38,6 +34,19 @@
       <span id="page-number"></span>
       <button id="next" aria-label="Nästa sida">›</button>
     </div>
+  </section>
+  <section id="shop-view" class="shop" aria-labelledby="shop-title" hidden>
+    <button class="to-home">‹ Tillbaka</button>
+    <h2 id="shop-title">Butiken</h2>
+    <article class="ware">
+      <h3>Toploaders</h3>
+      <p>Blankt plastfodral till sällsynta och legendariska kort.</p>
+      <div class="offers">
+        <button id="buy-one"></button>
+        <button id="buy-bundle"></button>
+      </div>
+      <p id="stock"></p>
+    </article>
   </section>
   <dialog id="detail">
     <div id="detail-body"></div>

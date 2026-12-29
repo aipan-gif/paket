@@ -8,6 +8,6 @@ Knappen Testmynt ger 1000 mynt per klick. Stäng av den med `testMode.enabled: f
 
 Korten samlas i en bindare, som öppnas med knappen Bindaren och har en flik per samling och nio fickor per sida (ändras i `src/config.js`). Klicka på en ficka för att läsa kortet eller byta till dig det. Nya kort läggs i `src/content/sets/`, så tillkommer sidor av sig själva. Ett kort utan eget motiv i `src/ui/art.js` får en stjärna.
 
-I butiken köps toploaders, en eller tio åt gången. Sällsynta och legendariska kort kan sättas i dem från bindaren. De ändrar bara utseendet och kan flyttas. Priserna står i `src/config.js`.
+Butiken har en egen knapp. Där köps toploaders, en eller tio åt gången. Sällsynta och legendariska kort kan sättas i dem från bindaren. De ändrar bara utseendet och kan flyttas. Priserna står i `src/config.js`.
 
 Prototypen har samlingen Sagoriket och ett paket. Siffrorna i `src/config.js` är förslag. Kortbilderna är platshållare.
