@@ -2,10 +2,11 @@
 
 ## Var saker hör hemma
 - src/config.js: alla justerbara värden
-- src/content/: kortkatalogen
+- src/content/: catalog.js är bara data. library.js är serierna och korten som finns just nu; läs dem därifrån.
 - src/engine/: reglerna. Rör aldrig skärm, nätverk eller lagring.
 - src/ui/ och style.css: allt som visas. Inga ritade ramar eller CSS-konst.
 - assets/cards/: en bild per kort, se README.md där
+- src/app/: kopplingar som behöver egen fil (klockan, egna set)
 - src/main.js: kopplar ihop delarna, inga egna regler
 - tests/ och ui-tests/: tester
 
@@ -17,6 +18,7 @@
 5. Varje bugg som rättas får ett test.
 6. Bara låtsaspengar.
 7. Pengar räknas alltid i hela ören.
+8. Formatera med Prettier (.prettierrc.json). Högst 120 tecken per rad och 160 rader per fil.
 
 ## Klart betyder
 - Nyheten har ett test och `npm test` går igenom.

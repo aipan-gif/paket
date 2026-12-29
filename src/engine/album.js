@@ -1,12 +1,15 @@
 // Albumet: kortexemplar, dubbletter, byten och mynt.
 import { config } from "../config.js";
-import { baseCards, cardById, series } from "../content/catalog.js";
+import { baseCards, cardById, series } from "../content/library.js";
 import { done, fail } from "./result.js";
 
 export const instances = (state, cardId) => state.album[cardId] || [];
 export const owned = (state, cardId) => instances(state, cardId).filter(c => !c.misprint);
 // Kort ur set som inte finns kvar räknas inte, men raderas inte heller.
-export const all = state => Object.values(state.album).flat().filter(c => cardById(c.cardId));
+export const all = state =>
+  Object.values(state.album)
+    .flat()
+    .filter(c => cardById(c.cardId));
 
 export function addInstance(state, instance) {
   if (instances(state, instance.cardId).some(c => c.instanceId === instance.instanceId)) return false;
@@ -16,7 +19,9 @@ export function addInstance(state, instance) {
 }
 
 export function removeInstance(state, instance) {
-  state.album[instance.cardId] = instances(state, instance.cardId).filter(c => c.instanceId !== instance.instanceId);
+  state.album[instance.cardId] = instances(state, instance.cardId).filter(
+    c => c.instanceId !== instance.instanceId
+  );
   delete state.sleeved[instance.instanceId];
 }
 
@@ -28,7 +33,12 @@ export function mintCoins(state, seriesIds = Object.keys(state.series)) {
     const cards = baseCards.filter(c => c.seriesId === seriesId);
     progress.baseOwnedIds = cards.filter(c => owned(state, c.id).length).map(c => c.id);
     // Egna set ger inga mynt.
-    if (series[seriesId] && !series[seriesId].custom && !progress.coinMinted && progress.baseOwnedIds.length === cards.length) {
+    if (
+      series[seriesId] &&
+      !series[seriesId].custom &&
+      !progress.coinMinted &&
+      progress.baseOwnedIds.length === cards.length
+    ) {
       progress.coinMinted = true;
       progress.coinsAvailable += 1;
     }
@@ -41,7 +51,11 @@ export function excess(state, keepFirst = true) {
   const kept = new Set();
   return all(state)
     .filter(c => !c.misprint)
-    .sort((a, b) => Boolean(state.sleeved[b.instanceId]) - Boolean(state.sleeved[a.instanceId]) || b.sellPriceOre - a.sellPriceOre)
+    .sort(
+      (a, b) =>
+        Boolean(state.sleeved[b.instanceId]) - Boolean(state.sleeved[a.instanceId]) ||
+        b.sellPriceOre - a.sellPriceOre
+    )
     .filter(c => {
       const key = `${c.cardId}:${c.finish}`;
       const first = !kept.has(key);

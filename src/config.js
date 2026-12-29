@@ -2,10 +2,22 @@
 // bps = baspunkter, 10000 = x1.
 export const config = {
   startOre: 12000,
-  packPriceOre: { bogatyrer: 12000, sagor: 12000, mardrommar: 12000, vatten: 12000, vastern: 12000, sodern: 12000 },
+  packPriceOre: {
+    bogatyrer: 12000,
+    sagor: 12000,
+    mardrommar: 12000,
+    vatten: 12000,
+    vastern: 12000,
+    sodern: 12000
+  },
   cardsPerPack: 3,
   rarityWeights: { common: 7000, rare: 2200, epic: 650, legendary: 150 },
-  priceRangeOre: { common: [1000, 2500], rare: [3500, 7500], epic: [11000, 21000], legendary: [35000, 65000] },
+  priceRangeOre: {
+    common: [1000, 2500],
+    rare: [3500, 7500],
+    epic: [11000, 21000],
+    legendary: [35000, 65000]
+  },
   finishBps: { standard: 10000, hologram: 25000, polychrome: 60000 },
   // Odds av 10000. Resten blir standard utan tryckfel.
   odds: {
@@ -27,6 +39,12 @@ export const config = {
   tradeCost: { common: 5, rare: 8, epic: 12, legendary: 20 },
   testMode: { enabled: true, ore: 100000 },
   // Spelarnas egna set. Paketpriset räknas ut efter hur sällsynta korten är.
-  workshop: { minCards: 6, maxCards: 30, nameLength: 40, maxImageChars: 200000, image: { width: 480, height: 360 } },
+  workshop: {
+    minCards: 6,
+    maxCards: 30,
+    nameLength: 40,
+    maxImageChars: 200000,
+    image: { width: 480, height: 360 }
+  },
   pocketsPerPage: 9
 };

@@ -11,13 +11,19 @@ export function load(now) {
     const saved = parseSave(text, now);
     if (saved) return saved;
     localStorage.setItem(`${KEY}-trasig`, text); // behåll originalet
-  } catch { /* lagring saknas */ }
+  } catch {
+    /* lagring saknas */
+  }
   return newGame(now);
 }
 
 // Går det inte att spara får spelaren veta det, tills det går igen.
 export function save(state) {
   let ok = true;
-  try { localStorage.setItem(KEY, serialize(state)); } catch { ok = false; }
+  try {
+    localStorage.setItem(KEY, serialize(state));
+  } catch {
+    ok = false;
+  }
   $("save-warning").hidden = ok;
 }

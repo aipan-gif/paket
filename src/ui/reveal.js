@@ -18,5 +18,6 @@ export function reveal(state, instances) {
 export function setupReveal() {
   $("reveal").replaceChildren(
     Object.assign(document.createElement("div"), { id: "table", className: "grid" }),
-    button("Visa nästa kort", null, { id: "reveal-next", className: "primary" }));
+    button("Visa nästa kort", null, { id: "reveal-next", className: "primary" })
+  );
 }

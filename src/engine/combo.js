@@ -6,7 +6,8 @@ import { done, fail } from "./result.js";
 
 const empty = () => ({ count: 0, multiplierBps: 10000, expiresAt: 0, queuedOre: 0 });
 
-export const comboBps = count => Math.min(config.combo.maxBps, 10000 + Math.max(0, count - 1) * config.combo.stepBps);
+export const comboBps = count =>
+  Math.min(config.combo.maxBps, 10000 + Math.max(0, count - 1) * config.combo.stepBps);
 
 export function cashOut(state) {
   const { queuedOre, multiplierBps, count } = state.combo;
@@ -25,11 +26,14 @@ export function feed(state, instanceId, now, keepFirst = true) {
   const card = all(state).find(c => c.instanceId === instanceId);
   if (!card) return fail("Kortet finns inte");
   if (card.misprint) return fail("Tryckfel kan aldrig säljas");
-  if (!excess(state, keepFirst).some(c => c.instanceId === instanceId)) return fail("Kortet är inte en dubblett");
+  if (!excess(state, keepFirst).some(c => c.instanceId === instanceId))
+    return fail("Kortet är inte en dubblett");
   removeInstance(state, card);
   const count = state.combo.count + 1;
   state.combo = {
-    count, multiplierBps: comboBps(count), expiresAt: now + config.combo.windowMs,
+    count,
+    multiplierBps: comboBps(count),
+    expiresAt: now + config.combo.windowMs,
     queuedOre: state.combo.queuedOre + card.sellPriceOre
   };
   return done(...settled.events, { type: "fed", instanceId });

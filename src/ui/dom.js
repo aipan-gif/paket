@@ -4,4 +4,5 @@ export const el = (tag, props = {}, ...children) => {
   node.append(...children.filter(Boolean));
   return node;
 };
-export const button = (text, onclick, props = {}) => el("button", { type: "button", textContent: text, onclick, ...props });
+export const button = (text, onclick, props = {}) =>
+  el("button", { type: "button", textContent: text, onclick, ...props });

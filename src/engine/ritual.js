@@ -1,6 +1,7 @@
 // Ritualen: ett mynt ger ett gudapaket. Ett offer höjer chansen.
 import { config } from "../config.js";
-import { godCards, series } from "../content/catalog.js";
+import { godCards } from "../content/catalog.js";
+import { series } from "../content/library.js";
 import { addInstance, excess, removeInstance } from "./album.js";
 import { createInstance, drawCard } from "./pack.js";
 import { spend } from "./money.js";
@@ -15,16 +16,25 @@ export function performRitual(state, seriesId, { sacrifice = "none", rng = crypt
     const spare = excess(state);
     if (spare.length < config.sacrifice.cards) return fail("Du har för få dubbletter att offra");
     for (const card of spare.slice(0, config.sacrifice.cards)) removeInstance(state, card);
-  } else if (sacrifice === "ore" && !spend(state, config.sacrifice.ore)) return fail("Du har inte råd med offret");
+  } else if (sacrifice === "ore" && !spend(state, config.sacrifice.ore))
+    return fail("Du har inte råd med offret");
   state.series[seriesId].coinsAvailable -= 1;
 
   const bonus = sacrifice === "none" ? {} : config.odds.sacrificeBonus;
-  const odds = Object.fromEntries(Object.entries(config.odds.ritual).map(([k, v]) => [k, v + (bonus[k] || 0)]));
+  const odds = Object.fromEntries(
+    Object.entries(config.odds.ritual).map(([k, v]) => [k, v + (bonus[k] || 0)])
+  );
   const ids = Object.keys(series).filter(id => !series[id].custom);
-  const cards = [pick(godCards, rng), drawCard(ids[below(ids.length, rng)], rng), drawCard(ids[below(ids.length, rng)], rng)];
-  return done(...cards.map(card => {
-    const instance = createInstance(state, card, { rng, now, odds });
-    addInstance(state, instance);
-    return { type: "card", instance };
-  }));
+  const cards = [
+    pick(godCards, rng),
+    drawCard(ids[below(ids.length, rng)], rng),
+    drawCard(ids[below(ids.length, rng)], rng)
+  ];
+  return done(
+    ...cards.map(card => {
+      const instance = createInstance(state, card, { rng, now, odds });
+      addInstance(state, instance);
+      return { type: "card", instance };
+    })
+  );
 }

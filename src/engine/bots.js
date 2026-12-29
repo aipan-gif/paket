@@ -1,6 +1,6 @@
 // Robotarna: ett steg per tick. Nivån låser upp funktionerna.
 import { config } from "../config.js";
-import { series } from "../content/catalog.js";
+import { series } from "../content/library.js";
 import { excess } from "./album.js";
 import { feed } from "./combo.js";
 import { spend } from "./money.js";

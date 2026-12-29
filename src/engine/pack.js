@@ -1,14 +1,24 @@
 import { config } from "../config.js";
-import { baseCards, misprints, series } from "../content/catalog.js";
+import { misprints } from "../content/catalog.js";
+import { baseCards, series } from "../content/library.js";
 import { addInstance } from "./album.js";
 import { spend, applyBps } from "./money.js";
 import { between, below, pick, weighted, cryptoRng } from "./random.js";
 import { done, fail } from "./result.js";
 
-export function createInstance(state, card, { rng = cryptoRng, now = 0, odds = config.odds.normal, finish, misprint } = {}) {
+export function createInstance(
+  state,
+  card,
+  { rng = cryptoRng, now = 0, odds = config.odds.normal, finish, misprint } = {}
+) {
   if (finish === undefined) {
     const roll = below(10000, rng);
-    finish = roll < odds.polychrome ? "polychrome" : roll < odds.polychrome + odds.hologram ? "hologram" : "standard";
+    finish =
+      roll < odds.polychrome
+        ? "polychrome"
+        : roll < odds.polychrome + odds.hologram
+          ? "hologram"
+          : "standard";
   }
   if (misprint === undefined) {
     // "Saknad folie" kan bara drabba kort som skulle haft folie.
@@ -17,16 +27,29 @@ export function createInstance(state, card, { rng = cryptoRng, now = 0, odds = c
   }
   const basePriceOre = between(...config.priceRangeOre[card.rarity], rng);
   return {
-    instanceId: `k${state.nextId++}`, cardId: card.id, seriesId: card.seriesId, rarity: card.rarity,
-    finish, basePriceOre, sellPriceOre: applyBps(basePriceOre, config.finishBps[finish]),
-    misprint, isGodCard: Boolean(card.isGodCard), pulledAt: now
+    instanceId: `k${state.nextId++}`,
+    cardId: card.id,
+    seriesId: card.seriesId,
+    rarity: card.rarity,
+    finish,
+    basePriceOre,
+    sellPriceOre: applyBps(basePriceOre, config.finishBps[finish]),
+    misprint,
+    isGodCard: Boolean(card.isGodCard),
+    pulledAt: now
   };
 }
 
 export function drawCard(seriesId, rng = cryptoRng) {
   const pool = baseCards.filter(c => c.seriesId === seriesId);
-  const rarity = weighted(Object.entries(config.rarityWeights).filter(([r]) => pool.some(c => c.rarity === r)), rng);
-  return pick(pool.filter(c => c.rarity === rarity), rng);
+  const rarity = weighted(
+    Object.entries(config.rarityWeights).filter(([r]) => pool.some(c => c.rarity === r)),
+    rng
+  );
+  return pick(
+    pool.filter(c => c.rarity === rarity),
+    rng
+  );
 }
 
 export const packPrice = seriesId => config.packPriceOre[seriesId] ?? series[seriesId]?.priceOre;
@@ -50,4 +73,3 @@ export function openPack(state, seriesId, options = {}) {
   });
   return done(...events);
 }
-

@@ -1,6 +1,7 @@
 // Albumet med flikar för grundkort, varianter, tryckfel och gudakort.
 import { config } from "../config.js";
-import { rarities, series } from "../content/catalog.js";
+import { rarities } from "../content/catalog.js";
+import { series } from "../content/library.js";
 import { excess } from "../engine/album.js";
 import { albumSlots, paginate } from "../engine/binder.js";
 import { ritualKnown } from "../engine/ritual.js";
@@ -25,12 +26,19 @@ export class Album {
   render(state) {
     this.state = state;
     if (!series[this.series]) this.series = Object.keys(series)[0]; // setet kan ha tagits bort
-    $("tabs").replaceChildren(...Object.entries(tabs)
-      .filter(([id]) => id !== "gods" || ritualKnown(state))
-      .map(([id, name]) => button(name, () => this.go({ tab: id, page: 0 }), { ariaPressed: String(id === this.tab) })));
+    $("tabs").replaceChildren(
+      ...Object.entries(tabs)
+        .filter(([id]) => id !== "gods" || ritualKnown(state))
+        .map(([id, name]) =>
+          button(name, () => this.go({ tab: id, page: 0 }), { ariaPressed: String(id === this.tab) })
+        )
+    );
     $("series-pick").hidden = this.tab !== "base";
-    $("series-pick").replaceChildren(...Object.entries(series).map(([id, s]) =>
-      el("option", { value: id, textContent: s.name, selected: id === this.series })));
+    $("series-pick").replaceChildren(
+      ...Object.entries(series).map(([id, s]) =>
+        el("option", { value: id, textContent: s.name, selected: id === this.series })
+      )
+    );
     $("series-pick").onchange = event => this.go({ series: event.target.value, page: 0 });
 
     const slots = albumSlots(state, this.tab, this.series);
@@ -54,18 +62,28 @@ export class Album {
       if (count > 1) face.append(el("p", { className: "sub", textContent: `${count} exemplar` }));
       if (config.toploader.rarities.includes(instance.rarity)) {
         const inside = state.sleeved[instance.instanceId];
-        face.append(button(inside ? "Ta ur toploadern" : "Sätt i toploader",
-          () => this.actions.sleeve(instance.instanceId), { disabled: !inside && !state.toploaders }));
+        face.append(
+          button(
+            inside ? "Ta ur toploadern" : "Sätt i toploader",
+            () => this.actions.sleeve(instance.instanceId),
+            { disabled: !inside && !state.toploaders }
+          )
+        );
       }
       return face;
     }
-    const face = el("article", { className: "card missing" },
+    const face = el(
+      "article",
+      { className: "card missing" },
       el("h3", { textContent: `? nr ${number}` }),
-      el("p", {}, el("span", { className: `badge ${card.rarity}`, textContent: rarities[card.rarity] })));
+      el("p", {}, el("span", { className: `badge ${card.rarity}`, textContent: rarities[card.rarity] }))
+    );
     if (!card.isGodCard) {
       const cost = config.tradeCost[card.rarity];
       const spare = excess(state).filter(c => c.seriesId === card.seriesId).length;
-      face.append(button(`Byt ${cost} dubbletter`, () => this.actions.trade(card.id), { disabled: spare < cost }));
+      face.append(
+        button(`Byt ${cost} dubbletter`, () => this.actions.trade(card.id), { disabled: spare < cost })
+      );
     }
     return face;
   }

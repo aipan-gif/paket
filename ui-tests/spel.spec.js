@@ -23,11 +23,12 @@ test("mynt, ritual och robotar fungerar efter omladdning", async ({ page }) => {
     const { newGame, serialize } = await import("/src/engine/state.js");
     const { addInstance } = await import("/src/engine/album.js");
     const { createInstance } = await import("/src/engine/pack.js");
-    const { baseCards } = await import("/src/content/catalog.js");
+    const { baseCards } = await import("/src/content/library.js");
     const s = newGame(Date.now());
     s.balanceOre = 1000000;
     for (const card of baseCards.filter(c => c.seriesId === "sagor"))
-      for (let i = 0; i < 2; i++) addInstance(s, createInstance(s, card, { finish: "standard", misprint: null }));
+      for (let i = 0; i < 2; i++)
+        addInstance(s, createInstance(s, card, { finish: "standard", misprint: null }));
     localStorage.setItem("slaviska-sagner-1", serialize(s));
   });
   await page.reload();
@@ -70,17 +71,23 @@ test("börja om kräver bekräftelse", async ({ page }) => {
 });
 
 test("bilden visas när den finns, annars bara text", async ({ page }) => {
-  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
+  const png = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+    "base64"
+  );
   await page.route("**/assets/cards/*.webp", route => route.fulfill({ status: 404 }));
-  await page.route("**/assets/cards/sagor-7.webp", route => route.fulfill({ body: png, contentType: "image/png" }));
+  await page.route("**/assets/cards/sagor-7.webp", route =>
+    route.fulfill({ body: png, contentType: "image/png" })
+  );
   await page.goto("/");
   await page.evaluate(async () => {
     const { newGame, serialize } = await import("/src/engine/state.js");
     const { addInstance } = await import("/src/engine/album.js");
     const { createInstance } = await import("/src/engine/pack.js");
-    const { cardById } = await import("/src/content/catalog.js");
+    const { cardById } = await import("/src/content/library.js");
     const s = newGame(Date.now());
-    for (const id of ["sagor-1", "sagor-7"]) addInstance(s, createInstance(s, cardById(id), { finish: "standard", misprint: null }));
+    for (const id of ["sagor-1", "sagor-7"])
+      addInstance(s, createInstance(s, cardById(id), { finish: "standard", misprint: null }));
     localStorage.setItem("slaviska-sagner-1", serialize(s));
   });
   await page.reload();
@@ -98,9 +105,14 @@ test("verkstaden: skapa set med ritad bild, köp paket, dela och ta bort", async
   await page.locator("#set-name").fill("Husets väsen");
   for (let i = 1; i <= 6; i++) await page.getByLabel(`Namn på kort ${i}`).fill(`Väsen ${i}`);
   await page.locator(".picture").first().click();
-  const red = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==", "base64");
+  const red = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==",
+    "base64"
+  );
   await page.locator("#image-file").setInputFiles({ name: "rod.png", mimeType: "image/png", buffer: red });
-  await expect.poll(() => page.locator("canvas").evaluate(c => c.getContext("2d").getImageData(5, 5, 1, 1).data[1])).toBeLessThan(100);
+  await expect
+    .poll(() => page.locator("canvas").evaluate(c => c.getContext("2d").getImageData(5, 5, 1, 1).data[1]))
+    .toBeLessThan(100);
   await page.getByRole("button", { name: "Pensel" }).click();
   await page.locator("#use-image").click();
   await expect(page.locator(".thumb")).toHaveCount(1);
@@ -127,7 +139,11 @@ test("verkstaden: skapa set med ritad bild, köp paket, dela och ta bort", async
 test("spelaren varnas när det inte går att spara", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#save-warning")).toBeHidden();
-  await page.evaluate(() => { Storage.prototype.setItem = () => { throw new Error("full"); }; });
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => {
+      throw new Error("full");
+    };
+  });
   await page.locator("#test-money").click();
   await expect(page.locator("#save-warning")).toBeVisible();
 });

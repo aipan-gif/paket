@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { config } from "../src/config.js";
-import { baseCards, series, godCards } from "../src/content/catalog.js";
+import { godCards } from "../src/content/catalog.js";
+import { baseCards, series } from "../src/content/library.js";
 import { newGame, parseSave, serialize } from "../src/engine/state.js";
 import { addInstance, excess, owned, tradeFor, mintCoins } from "../src/engine/album.js";
 import { botTick, upgradeBots } from "../src/engine/bots.js";
@@ -21,7 +22,8 @@ const give = (s, id, extra = {}) => {
   addInstance(s, instance);
   return instance;
 };
-const fillSeries = (s, seriesId) => baseCards.filter(c => c.seriesId === seriesId).forEach(c => give(s, c.id));
+const fillSeries = (s, seriesId) =>
+  baseCards.filter(c => c.seriesId === seriesId).forEach(c => give(s, c.id));
 
 test("sex serier med tolv grundkort var och unika id", () => {
   assert.equal(Object.keys(series).length, 6);
@@ -40,7 +42,8 @@ test("pengar räknas i hela ören och negativa belopp avvisas", () => {
 test("priset slumpas inom sällsynthetens gränser och finish multiplicerar", () => {
   const s = newGame(0);
   for (const rarity of Object.keys(config.priceRangeOre)) {
-    const c = baseCards.find(b => b.rarity === rarity), [min, max] = config.priceRangeOre[rarity];
+    const c = baseCards.find(b => b.rarity === rarity),
+      [min, max] = config.priceRangeOre[rarity];
     for (let i = 0; i < 200; i++) {
       const k = createInstance(s, c, { rng: cryptoRng });
       assert.ok(Number.isSafeInteger(k.sellPriceOre) && k.basePriceOre >= min && k.basePriceOre <= max);
@@ -58,16 +61,21 @@ test("köp och öppna paket, inget saldo ger inget paket", () => {
   assert.equal(s.packs.sagor, 0);
 });
 test("samma instanceId läggs inte in två gånger", () => {
-  const s = newGame(0), k = give(s, "sagor-1");
+  const s = newGame(0),
+    k = give(s, "sagor-1");
   assert.equal(addInstance(s, { ...k }), false);
   assert.equal(owned(s, "sagor-1").length, 1);
 });
 test("tryckfel kan varken säljas, matas in eller säljas av robot", () => {
   const s = newGame(0);
-  const a = give(s, "sagor-1", { misprint: "cmyk" }), b = give(s, "sagor-1", { misprint: "cmyk" });
+  const a = give(s, "sagor-1", { misprint: "cmyk" }),
+    b = give(s, "sagor-1", { misprint: "cmyk" });
   give(s, "sagor-1");
   assert.equal(excess(s).length, 0);
-  assert.deepEqual(excess(s, false).map(c => c.misprint), [null]);
+  assert.deepEqual(
+    excess(s, false).map(c => c.misprint),
+    [null]
+  );
   assert.equal(feed(s, a.instanceId, 0).ok, false);
   assert.equal(feed(s, b.instanceId, 0, false).ok, false);
   assert.equal(owned(s, "sagor-1").length, 1);
@@ -89,7 +97,10 @@ test("komboräkning, utgången tid och tom kö", () => {
 });
 test("myntet präglas en gång och tryckfel räknas inte", () => {
   const s = newGame(0);
-  baseCards.filter(c => c.seriesId === "vatten").slice(1).forEach(c => give(s, c.id));
+  baseCards
+    .filter(c => c.seriesId === "vatten")
+    .slice(1)
+    .forEach(c => give(s, c.id));
   give(s, "vatten-1", { misprint: "inverted" });
   assert.equal(s.series.vatten.coinsAvailable, 0);
   give(s, "vatten-1");
@@ -130,14 +141,19 @@ test("robotarna följer nivå, paus och behåll-ett", () => {
   const s = { ...newGame(0), balanceOre: 1000000 };
   s.bots.autoBuyEnabled = s.bots.autoOpenEnabled = s.bots.autoFeedEnabled = true;
   assert.equal(botTick(s).events.length, 0);
-  upgradeBots(s); upgradeBots(s); upgradeBots(s);
+  upgradeBots(s);
+  upgradeBots(s);
+  upgradeBots(s);
   give(s, "sagor-1", { misprint: "cmyk" });
   for (let i = 0; i < 40; i++) botTick(s, { now: i * 1000 });
   cashOut(s);
   assert.equal(s.album["sagor-1"].filter(c => c.misprint).length >= 1, true);
   s.bots.autoBuyEnabled = s.bots.autoOpenEnabled = false;
   while (excess(s).length) botTick(s, { now: 100000 });
-  const keys = Object.values(s.album).flat().filter(c => !c.misprint).map(c => `${c.cardId}:${c.finish}`);
+  const keys = Object.values(s.album)
+    .flat()
+    .filter(c => !c.misprint)
+    .map(c => `${c.cardId}:${c.finish}`);
   assert.equal(new Set(keys).size, keys.length); // exakt ett kvar av varje
   assert.ok(Number.isSafeInteger(s.balanceOre));
 });
@@ -148,7 +164,13 @@ test("sparning överlever omladdning, trasig data förkastas", () => {
   const god = createInstance(s, godCards[0], plain);
   addInstance(s, god);
   assert.deepEqual(parseSave(serialize(s), 0), s);
-  for (const bad of ["{", "null", "{}", JSON.stringify({ ...s, balanceOre: -1 }), JSON.stringify({ ...s, album: null })])
+  for (const bad of [
+    "{",
+    "null",
+    "{}",
+    JSON.stringify({ ...s, balanceOre: -1 }),
+    JSON.stringify({ ...s, album: null })
+  ])
     assert.equal(parseSave(bad, 0), null, bad);
 });
 test("gåva och kista", () => {
@@ -160,7 +182,10 @@ test("gåva och kista", () => {
 });
 test("albumet delas i sidor", () => {
   const s = newGame(0);
-  assert.deepEqual([albumSlots(s, "base", "sagor").length, albumSlots(s, "gods").length, albumSlots(s, "misprints").length], [12, 6, 0]);
+  assert.deepEqual(
+    [albumSlots(s, "base", "sagor").length, albumSlots(s, "gods").length, albumSlots(s, "misprints").length],
+    [12, 6, 0]
+  );
   assert.deepEqual([paginate(albumSlots(s, "base", "sagor"), 9).page, paginate([], 3).pages], [1, 1]);
 });
 

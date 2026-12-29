@@ -1,6 +1,7 @@
 // Vad som står på en sida i albumet.
 import { config } from "../config.js";
-import { baseCards, godCards } from "../content/catalog.js";
+import { godCards } from "../content/catalog.js";
+import { baseCards } from "../content/library.js";
 import { all, instances, owned } from "./album.js";
 
 export function paginate(list, page, size = config.pocketsPerPage) {
@@ -18,11 +19,13 @@ export function albumSlots(state, tab, seriesId) {
       return { card, number: i + 1, count: copies.length, instance: copies[0] || null };
     });
   }
-  const list = tab === "misprints"
-    ? all(state).filter(c => c.misprint)
-    : all(state).filter(c => !c.misprint && c.finish !== "standard");
+  const list =
+    tab === "misprints"
+      ? all(state).filter(c => c.misprint)
+      : all(state).filter(c => !c.misprint && c.finish !== "standard");
   return list.map(instance => ({
     card: [...baseCards, ...godCards].find(c => c.id === instance.cardId),
-    count: instances(state, instance.cardId).length, instance
+    count: instances(state, instance.cardId).length,
+    instance
   }));
 }

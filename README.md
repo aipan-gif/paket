@@ -9,7 +9,8 @@ Spelaren kan göra egna set med 6–30 kort, rita eller importera bilder och del
 
 ## Filer
 - `src/config.js`: alla siffror (priser, odds, kombo, robotar). De flesta är förslag.
-- `src/content/catalog.js`: de 72 grundkorten och 6 gudakorten
+- `src/content/`: `catalog.js` med de 72 grundkorten och 6 gudakorten, `library.js` med det som finns just nu
+- `src/app/`: spelklockan och kopplingen för egna set
 - `src/engine/`: reglerna (pengar, slump, paket, album, kombo, ritual, robotar, toploaders, sparning)
 - `src/ui/`, `src/main.js`, `index.html`, `style.css`: det som visas
 - `tests/`, `ui-tests/`, `tools/balance.js`

@@ -25,11 +25,13 @@ createServer(async (request, response) => {
   } catch {
     response.writeHead(404).end("Hittades inte");
   }
-}).on("error", error => {
-  if (error.code !== "EADDRINUSE") throw error;
-  console.log("Spelet körs redan på " + url);
-  openBrowser();
-}).listen(3000, "127.0.0.1", () => {
-  console.log(url);
-  openBrowser();
-});
+})
+  .on("error", error => {
+    if (error.code !== "EADDRINUSE") throw error;
+    console.log("Spelet körs redan på " + url);
+    openBrowser();
+  })
+  .listen(3000, "127.0.0.1", () => {
+    console.log(url);
+    openBrowser();
+  });

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { allCards } from "../src/content/catalog.js";
+import { allCards } from "../src/content/library.js";
 
 const folder = new URL("../assets/cards/", import.meta.url);
 

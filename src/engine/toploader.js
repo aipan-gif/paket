@@ -18,7 +18,8 @@ export function toggleSleeve(state, instanceId) {
     return done({ type: "removed" });
   }
   const card = all(state).find(c => c.instanceId === instanceId);
-  if (!card || !config.toploader.rarities.includes(card.rarity)) return fail("Kortet får inte plats i en toploader");
+  if (!card || !config.toploader.rarities.includes(card.rarity))
+    return fail("Kortet får inte plats i en toploader");
   if (!state.toploaders) return fail("Du har ingen ledig toploader");
   state.toploaders -= 1;
   state.sleeved[instanceId] = true;

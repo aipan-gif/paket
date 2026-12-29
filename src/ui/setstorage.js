@@ -8,10 +8,19 @@ export function loadSets() {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || "[]");
     // Priset räknas om, så att ändrade siffror i config slår igenom.
-    return saved.filter(s => s.id?.startsWith("egen-") && !problem(s)).map(s => ({ ...s, priceOre: setPrice(s.cards) }));
-  } catch { return []; }
+    return saved
+      .filter(s => s.id?.startsWith("egen-") && !problem(s))
+      .map(s => ({ ...s, priceOre: setPrice(s.cards) }));
+  } catch {
+    return [];
+  }
 }
 
 export function storeSets(sets) {
-  try { localStorage.setItem(KEY, JSON.stringify(sets)); return true; } catch { return false; }
+  try {
+    localStorage.setItem(KEY, JSON.stringify(sets));
+    return true;
+  } catch {
+    return false;
+  }
 }
