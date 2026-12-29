@@ -1,64 +1,113 @@
 // Kopplar ihop reglerna med skärmen. Inga egna regler här.
-import { cards } from "./content/cards.js";
-import { newGame, openPack, sellSpares, tradeFor } from "./engine/game.js";
-import { addTestCoins, emptyChest, takeGift } from "./engine/money.js";
+import { config } from "./config.js";
+import { newGame } from "./engine/state.js";
+import { tradeFor, mintCoins } from "./engine/album.js";
+import { botTick, upgradeBots } from "./engine/bots.js";
+import { cashOut, feed, settleExpired } from "./engine/combo.js";
+import { addTestMoney, chestOre, emptyChest, giftReady, takeGift } from "./engine/income.js";
+import { formatOre } from "./engine/money.js";
+import { buyPack, createInstance, openPack } from "./engine/pack.js";
+import { performRitual, ritualKnown } from "./engine/ritual.js";
+import { buyToploaders, toggleSleeve } from "./engine/toploader.js";
 import { load, save } from "./ui/storage.js";
-import { renderHome } from "./ui/home.js";
-import { Packs } from "./ui/packs.js";
 import { Shop } from "./ui/shop.js";
-import { buyToploaders, insertCard, removeCard } from "./engine/toploader.js";
-import { showView } from "./ui/views.js";
-import { showTestButton } from "./ui/testmode.js";
-import { createBinder } from "./ui/binder.js";
-import { cardBack } from "./ui/cardview.js";
+import { Album } from "./ui/album.js";
+import { renderCombo, renderSell } from "./ui/sell.js";
+import { renderRitual } from "./ui/ritual.js";
+import { renderBots } from "./ui/bots.js";
+import { reveal, setupReveal } from "./ui/reveal.js";
 import { $ } from "./ui/dom.js";
 
-const state = load(newGame(Date.now()));
+let state = load(Date.now());
+let view = "shop";
+let botAt = 0;
+mintCoins(state);
+settleExpired(state, Date.now());
+
 const today = () => new Date().toLocaleDateString("sv-SE");
-let hidden = 0; // kort som ännu inte vänts
-const binder = createBinder({
-  trade: id => act(tradeFor(state, id)),
-  insert: id => act(insertCard(state, id)),
-  remove: id => act(removeCard(state, id))
-});
-const shop = new Shop({ buy: bundle => act(buyToploaders(state, bundle)) });
+const cardsOf = result => result.events.filter(e => e.type === "card").map(e => e.instance);
 
-const packs = new Packs(set => {
-  const result = openPack(state, set);
-  if (result.ok) {
-    binder.lock();
-    hidden = result.events.length;
-    $("table").replaceChildren(...result.events.map(({ id, misprint, isNew }) =>
-      cardBack(cards.find(c => c.id === id), misprint ? "Tryckfel!" : isNew ? "Ny!" : "Dubblett", misprint,
-        () => { hidden -= 1; render(); })));
-  }
-  act(result);
+const shop = new Shop({
+  buy: id => act(buyPack(state, id)),
+  open: id => show(openPack(state, id, { now: Date.now() })),
+  sleeves: bundle => act(buyToploaders(state, bundle))
+});
+const album = new Album({
+  sleeve: id => act(toggleSleeve(state, id)),
+  trade: id => act(tradeFor(state, id, card => createInstance(state, card, { now: Date.now(), finish: "standard", misprint: null })))
 });
 
+function header() {
+  $("balance").textContent = formatOre(state.balanceOre);
+  $("nav-ritual").hidden = !ritualKnown(state);
+  $("gift").textContent = giftReady(state, today()) ? `Dagens gåva ${formatOre(config.gift)}` : "Gåvan hämtad";
+  $("gift").disabled = !giftReady(state, today());
+  const chest = chestOre(state, Date.now());
+  $("chest").textContent = `Töm kistan ${formatOre(chest)}`;
+  $("chest").disabled = !chest;
+}
+
+// Bara den synliga vyn ritas om.
 function render() {
-  renderHome(state, Date.now(), today());
-  shop.render(state);
-  // Bindaren väntar tills alla kort är vända, så att den inte avslöjar dem.
-  if (!hidden) binder.show(state);
-  packs.render(state, hidden > 0);
-  if (hidden) Object.assign($("sell"), { textContent: "Sälj dubbletter", disabled: true });
+  header();
+  for (const name of ["shop", "album", "sell", "bots", "ritual"]) $(`${name}-view`).hidden = name !== view;
+  for (const b of $("nav").children) b.ariaPressed = String(b.dataset.view === view);
+  if (view === "shop") shop.render(state);
+  if (view === "album") album.render(state);
+  if (view === "sell") { renderSell(state, id => act(feed(state, id, Date.now()))); renderCombo(state, Date.now()); }
+  if (view === "bots") renderBots(state, {
+    upgrade: () => act(upgradeBots(state)),
+    set: (key, value) => { state.bots[key] = value; save(state); render(); }
+  });
+  if (view === "ritual") renderRitual(state, (id, sacrifice) => show(performRitual(state, id, { sacrifice, now: Date.now() })));
 }
 
 function act(result) {
-  $("message").textContent = result.reason;
+  const sold = result.events.find(e => e.type === "sold");
+  $("message").textContent = sold ? `Sålt ${sold.count} kort för ${formatOre(sold.ore)}` : result.reason;
   save(state);
   render();
 }
 
+function show(result) {
+  act(result);
+  if (result.ok) reveal(state, cardsOf(result));
+}
+
+setupReveal();
+for (const b of $("nav").children) b.onclick = () => {
+  view = b.dataset.view;
+  $("reveal").hidden = true;
+  $("message").textContent = "";
+  render();
+};
 $("gift").onclick = () => act(takeGift(state, today()));
 $("chest").onclick = () => act(emptyChest(state, Date.now()));
-$("sell").onclick = () => act(sellSpares(state));
+$("test-money").hidden = !config.testMode.enabled;
+$("test-money").textContent = `Testpengar ${formatOre(config.testMode.ore)}`;
+$("test-money").onclick = () => act(addTestMoney(state));
+$("cash-out").onclick = () => act(cashOut(state));
+$("reset").onclick = () => { $("reset-confirm").hidden = false; };
+$("reset-confirm").onclick = () => {
+  state = newGame(Date.now());
+  $("reset-confirm").hidden = true;
+  $("reveal").hidden = true;
+  act({ events: [], reason: "" });
+};
 
-$("to-binder").onclick = () => showView("binder");
-$("to-shop").onclick = () => showView("shop");
-for (const back of document.querySelectorAll(".to-home")) back.onclick = () => showView("home");
-showTestButton(() => act(addTestCoins(state)));
+// Klockan: kombon går ut och robotarna arbetar. Vyn ritas bara om när något hänt.
+setInterval(() => {
+  const now = Date.now();
+  const settled = settleExpired(state, now);
+  let botted = [];
+  if (state.bots.level && now - botAt >= config.bots.intervalMs[state.bots.level]) {
+    botAt = now;
+    botted = botTick(state, { now }).events;
+  }
+  if (settled.events.length) act(settled);
+  else if (botted.length) { save(state); render(); }
+  else if (view === "sell") renderCombo(state, now);
+  else header();
+}, 250);
 
-save(state);
 render();
-setInterval(render, 15000);

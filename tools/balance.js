@@ -1,31 +1,28 @@
 // Provräknar ekonomin. Kör: npm run balans
 import { config } from "../src/config.js";
-import { cards, packNames } from "../src/content/cards.js";
-import { newGame, openPack, sellSpares, tradeFor, count, value } from "../src/engine/game.js";
+import { series } from "../src/content/catalog.js";
+import { newGame } from "../src/engine/state.js";
+import { excess } from "../src/engine/album.js";
+import { feed, cashOut } from "../src/engine/combo.js";
+import { buyPack, openPack } from "../src/engine/pack.js";
 
-for (const [set, pack] of Object.entries(config.packs)) {
-  const pool = cards.filter(c => c.set === set);
-  const present = [...new Set(pool.map(c => c.rarity))];
-  const total = present.reduce((sum, r) => sum + config.weights[r], 0);
-  const back = pack.cards * present.reduce((sum, r) => sum + config.weights[r] / total * value(pool.find(c => c.rarity === r)), 0);
-  console.log(`${packNames[set]}: kostar ${pack.price}, ger i snitt ${Math.round(back)} vid försäljning (${Math.round(back / pack.price * 100)} %)`);
-}
-
-// Spelaren säljer och byter direkt, och köper billigaste samlingen som inte är full.
-const daily = config.dailyGift + 3 * config.chest.max;
-const bySet = Object.keys(config.packs).sort((a, b) => config.packs[a].price - config.packs[b].price);
-function days() {
-  const state = { ...newGame(0), coins: config.startCoins + daily };
-  for (let day = 1; ; day++) {
-    for (;;) {
-      const set = bySet.find(s => cards.some(c => c.set === s && !count(state, c.id)));
-      if (!set) return day;
-      if (!openPack(state, set).ok) break;
-      sellSpares(state);
-      for (const c of cards) if (!count(state, c.id)) tradeFor(state, c.id);
+// Spelaren köper den minst fyllda serien och säljer dubbletter en i taget utan att tappa kombon.
+const daily = config.gift + 3 * config.chest.max;
+function play() {
+  const state = newGame(0);
+  for (let day = 1; day <= 365; day++) {
+    state.balanceOre += daily;
+    for (let packs = 0; packs < 200; packs++) {
+      const id = Object.keys(series).filter(s => state.series[s].baseOwnedIds.length < 12)
+        .sort((a, b) => state.series[a].baseOwnedIds.length - state.series[b].baseOwnedIds.length)[0];
+      if (!id) return day;
+      if (!buyPack(state, id).ok) break;
+      openPack(state, id);
+      for (const card of excess(state)) feed(state, card.instanceId, 0);
+      cashOut(state);
     }
-    state.coins += daily;
   }
+  return 366;
 }
-const all = Array.from({ length: 2000 }, days).sort((a, b) => a - b);
-console.log(`Alla ${cards.length} kort (${daily} mynt om dagen): median ${all[1000]} dagar, 90 % klara efter ${all[1800]}`);
+const runs = Array.from({ length: 200 }, play).sort((a, b) => a - b);
+console.log(`Alla 72 grundkort (högst 200 paket om dagen): median ${runs[100]} dagar, 90 % klara efter ${runs[180]}`);

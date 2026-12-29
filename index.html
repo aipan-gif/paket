@@ -3,55 +3,49 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Paketöppnaren</title>
+<title>Slaviska Sägner: Kortsamling</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
-  <header><h1>Paketöppnaren</h1><p class="purse"><span id="coins">0</span> mynt</p></header>
-  <div id="home-view">
-  <nav>
-    <button id="to-binder">Bindaren</button>
-    <button id="to-shop">Butiken</button>
-    <button id="gift">Dagens gåva</button>
-    <button id="chest">Töm kistan</button>
-    <button id="sell">Sälj dubbletter</button>
-    <button id="test-coins" hidden></button>
+  <header><h1>Slaviska Sägner</h1><p id="balance"></p></header>
+  <nav id="nav">
+    <button data-view="shop">Butiken</button>
+    <button data-view="album">Albumet</button>
+    <button data-view="sell">Sälj</button>
+    <button data-view="bots">Robotar</button>
+    <button data-view="ritual" id="nav-ritual" hidden>Ritualen</button>
   </nav>
-  <section class="opening">
-    <div id="packs" class="packs"></div>
-    <p id="message" role="status"></p>
-    <div id="table" class="grid"></div>
-  </section>
-  </div>
-  <section id="binder-view" class="binder" aria-label="Kortbindare" hidden>
-    <button class="to-home">‹ Tillbaka</button>
-    <div id="tabs" class="tabs"></div>
-    <h2 id="binder-title">Bindaren</h2>
-    <div id="pockets" class="pockets"></div>
-    <div class="pager">
-      <button id="prev" aria-label="Föregående sida">‹</button>
-      <span id="page-number"></span>
-      <button id="next" aria-label="Nästa sida">›</button>
+  <p id="message" role="status"></p>
+  <div id="reveal" hidden></div>
+  <section id="shop-view">
+    <div class="actions">
+      <button id="gift"></button>
+      <button id="chest"></button>
+      <button id="test-money" hidden></button>
     </div>
+    <div id="series" class="grid"></div>
+    <article id="toploaders" class="row"></article>
+    <p><button id="reset">Börja om</button> <button id="reset-confirm" hidden>Ja, radera allt</button></p>
   </section>
-  <section id="shop-view" class="shop" aria-labelledby="shop-title" hidden>
-    <button class="to-home">‹ Tillbaka</button>
-    <h2 id="shop-title">Butiken</h2>
-    <article class="ware">
-      <h3>Toploaders</h3>
-      <p>Blankt plastfodral till sällsynta och legendariska kort.</p>
-      <div class="offers">
-        <button id="buy-one"></button>
-        <button id="buy-bundle"></button>
-      </div>
-      <p id="stock"></p>
-    </article>
+  <section id="album-view" hidden>
+    <div id="tabs" class="actions"></div>
+    <select id="series-pick" aria-label="Serie"></select>
+    <h2 id="album-title"></h2>
+    <div id="pockets" class="grid"></div>
+    <div class="actions"><button id="prev">‹</button><span id="page-number"></span><button id="next">›</button></div>
   </section>
-  <dialog id="detail">
-    <div id="detail-body"></div>
-    <form method="dialog"><button>Stäng</button></form>
-  </dialog>
+  <section id="sell-view" hidden>
+    <p id="combo" aria-live="off"></p>
+    <button id="cash-out">Ta ut nu</button>
+    <div id="spares"></div>
+  </section>
+  <section id="bots-view" hidden><div id="bots" class="actions column"></div></section>
+  <section id="ritual-view" hidden>
+    <p>Ett forntida mynt öppnar ett gudapaket. Ett offer ger bättre odds.</p>
+    <select id="sacrifice" aria-label="Offer"></select>
+    <div id="coins"></div>
+  </section>
 </main>
 <script type="module" src="src/main.js"></script>
 </body>

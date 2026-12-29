@@ -2,9 +2,9 @@
 
 ## Var saker hör hemma
 - src/config.js: alla justerbara värden
-- src/content/: kort, samlingar och namn
+- src/content/: kortkatalogen
 - src/engine/: reglerna. Rör aldrig skärm, nätverk eller lagring.
-- src/ui/ och style.css: allt som visas
+- src/ui/ och style.css: allt som visas. Inga bilder, ramar eller CSS-konst.
 - src/main.js: kopplar ihop delarna, inga egna regler
 - tests/ och ui-tests/: tester
 
@@ -15,6 +15,7 @@
 4. Bygg inte för behov som ännu inte finns.
 5. Varje bugg som rättas får ett test.
 6. Bara låtsaspengar.
+7. Pengar räknas alltid i hela ören.
 
 ## Klart betyder
 - Nyheten har ett test och `npm test` går igenom.

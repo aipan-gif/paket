@@ -1,22 +1,27 @@
-// Butiken på skärmen. Nya varor läggs till här och i #shop-view i index.html.
+// Butiken: paket för alla serier, paket som väntar och toploaders.
 import { config } from "../config.js";
-import { $ } from "./dom.js";
+import { series } from "../content/catalog.js";
+import { formatOre } from "../engine/money.js";
+import { $, el, button } from "./dom.js";
 
 export class Shop {
-  constructor({ buy }) {
-    this.one = $("buy-one");
-    this.bundle = $("buy-bundle");
-    this.stock = $("stock");
-    this.one.onclick = () => buy(false);
-    this.bundle.onclick = () => buy(true);
-  }
+  constructor(actions) { this.actions = actions; }
 
-  render({ coins, toploaders }) {
+  render(state) {
+    const { balanceOre } = state;
+    $("series").replaceChildren(...Object.entries(series).map(([id, { name }]) => {
+      const price = config.packPriceOre[id];
+      return el("article", { className: "row", id: `series-${id}` },
+        el("h3", { textContent: name }),
+        el("p", { textContent: `${state.series[id].baseOwnedIds.length}/12 i albumet · ${state.packs[id]} paket väntar` }),
+        button(`Köp ${formatOre(price)}`, () => this.actions.buy(id), { className: "buy", disabled: balanceOre < price }),
+        button("Öppna", () => this.actions.open(id), { className: "open", disabled: !state.packs[id] }));
+    }));
     const { price, bundleSize, bundlePrice } = config.toploader;
-    this.one.textContent = `1 toploader (${price})`;
-    this.one.disabled = coins < price;
-    this.bundle.textContent = `${bundleSize} toploaders (${bundlePrice})`;
-    this.bundle.disabled = coins < bundlePrice;
-    this.stock.textContent = `Lediga: ${toploaders}`;
+    $("toploaders").replaceChildren(
+      el("h3", { textContent: `Toploaders: ${state.toploaders} lediga` }),
+      el("p", { textContent: "För episka och legendariska kort." }),
+      button(`1 för ${formatOre(price)}`, () => this.actions.sleeves(false), { id: "buy-one", disabled: balanceOre < price }),
+      button(`${bundleSize} för ${formatOre(bundlePrice)}`, () => this.actions.sleeves(true), { id: "buy-bundle", disabled: balanceOre < bundlePrice }));
   }
 }

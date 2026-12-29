@@ -1,12 +1,16 @@
-const KEY = "paketoppnaren-1";
+import { newGame, parseSave } from "../engine/state.js";
 
-export function load(fallback) {
+const KEY = "slaviska-sagner-1";
+
+export function load(now) {
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY));
-    return saved && typeof saved.coins === "number" && saved.owned
-      ? { ...fallback, ...saved } // äldre sparningar får de nya fälten
-      : fallback;
-  } catch { return fallback; }
+    const text = localStorage.getItem(KEY);
+    if (!text) return newGame(now);
+    const saved = parseSave(text, now);
+    if (saved) return saved;
+    localStorage.setItem(`${KEY}-trasig`, text); // behåll originalet
+  } catch { /* lagring saknas */ }
+  return newGame(now);
 }
 
 export function save(state) {

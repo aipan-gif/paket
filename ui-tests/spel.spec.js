@@ -1,122 +1,70 @@
 import { test, expect } from "playwright/test";
 
-// Fast slump, så att inget test råkar få tryckfel.
-test.beforeEach(({ page }) => page.addInitScript(() => { Math.random = () => 0.5; }));
+const openAll = async page => {
+  await page.locator("#series-sagor .open").click();
+  for (let i = 0; i < 3; i++) await page.locator("#reveal-next").click();
+};
 
-test("öppna paket, vänd korten och spara", async ({ page }) => {
+test("köp, öppna steg för steg, pris under kortet och sparning", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".pack:visible")).toHaveCount(5);
-  await page.locator("#test-coins").click();
-  await page.locator(".pack-garden").click();
-  await expect(page.locator(".back")).toHaveCount(3);
-  await expect(page.locator(".pack-garden")).toBeDisabled();
-  await expect(page.locator("#pockets .missing")).toHaveCount(2);
-  for (let i = 0; i < 3; i++) await page.locator(".back").first().click();
-  await expect(page.locator("#table .card")).toHaveCount(3);
-  await expect(page.locator("#table .value").first()).toHaveText("Värde: 10 mynt");
-  await expect(page.locator("#pockets .missing")).not.toHaveCount(2);
+  await expect(page.locator("#series > article")).toHaveCount(6);
+  await expect(page.locator("#balance")).toHaveText("120,00 kr");
+  await page.locator("#series-sagor .buy").click();
   await page.reload();
-  await expect(page.locator("#coins")).toHaveText("1250");
+  await openAll(page);
+  await expect(page.locator("#table .price")).toHaveCount(3);
+  await expect(page.locator("#table .price").first()).toContainText("kr");
+  await expect(page.locator("#balance")).toHaveText("0,00 kr");
 });
 
-test("gåvan ger mynt en gång", async ({ page }) => {
+test("mynt, ritual och robotar fungerar efter omladdning", async ({ page }) => {
   await page.goto("/");
-  await page.locator("#gift").click();
-  await expect(page.locator("#coins")).toHaveText("500");
-  await expect(page.locator("#gift")).toBeDisabled();
+  await page.evaluate(async () => {
+    const { newGame } = await import("/src/engine/state.js");
+    const { addInstance } = await import("/src/engine/album.js");
+    const { createInstance } = await import("/src/engine/pack.js");
+    const { baseCards } = await import("/src/content/catalog.js");
+    const s = newGame(Date.now());
+    s.balanceOre = 1000000;
+    for (const card of baseCards.filter(c => c.seriesId === "sagor"))
+      for (let i = 0; i < 2; i++) addInstance(s, createInstance(s, card, { finish: "standard", misprint: null }));
+    localStorage.setItem("slaviska-sagner-1", JSON.stringify(s));
+  });
+  await page.reload();
+  await page.getByRole("button", { name: "Sälj", exact: true }).click();
+  await page.locator(".feed").first().click();
+  await page.locator(".feed").first().click();
+  await expect(page.locator("#combo")).toContainText("Kombo 2");
+  await page.locator("#cash-out").click();
+  await expect(page.locator("#message")).toContainText("Sålt 2 kort");
+  await page.locator("#nav-ritual").click();
+  await page.locator(".ritual").click();
+  await page.locator("#reveal-next").click();
+  await expect(page.locator("#table")).toContainText("Gudakort");
+  await page.getByRole("button", { name: "Robotar" }).click();
+  await page.locator("#upgrade").click();
+  await page.locator("#autoOpen").click();
+  await page.reload();
+  await page.getByRole("button", { name: "Robotar" }).click();
+  await expect(page.locator("#autoOpen")).toContainText("på");
 });
 
-test("kistan, försäljning och byte", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("paketoppnaren-1", JSON.stringify(
-    { coins: 0, owned: { babajaga: 10 }, chestAt: Date.now() - 600000, giftDay: "", opened: 0 })));
-  await page.goto("/");
-  await page.locator("#chest").click();
-  await expect(page.locator("#coins")).toHaveText("20");
-  await page.locator("#to-binder").click();
-  await page.getByRole("button", { name: "Sagoriket" }).click();
-  await page.locator("#pockets .missing.ovanlig").click();
-  await page.getByRole("button", { name: "Byt 8 dubbletter" }).click();
-  await expect(page.locator("#binder-title")).toContainText("2 av 4");
-  await page.locator("#binder-view .to-home").click();
-  await page.locator("#sell").click();
-  await expect(page.locator("#coins")).toHaveText("70");
-});
-
-test("fickan visar kortet stort", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("paketoppnaren-1", JSON.stringify(
-    { coins: 0, owned: { zmej: 1 }, chestAt: Date.now(), giftDay: "", opened: 0 })));
+test("albumets flikar, gömd ritual och smal skärm", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto("/");
-  await expect(page.locator("#binder-view")).toBeHidden();
-  await page.locator("#to-binder").click();
-  await page.getByRole("button", { name: "Sagoriket" }).click();
-  await expect(page.locator("#home-view")).toBeHidden();
-  await expect(page.locator("#pockets > *")).toHaveCount(9);
-  await expect(page.locator("#next")).toBeDisabled();
-  const color = locator => locator.evaluate(node => getComputedStyle(node).borderTopColor);
-  expect(await color(page.locator("#pockets .sallsynt"))).not.toBe(await color(page.locator("#pockets .vanlig")));
-  await page.getByRole("button", { name: /Zmej/ }).click();
-  await expect(page.locator("#detail")).toContainText("Dobrynja");
+  await expect(page.locator("#nav-ritual")).toBeHidden();
+  await page.getByRole("button", { name: "Albumet" }).click();
+  await expect(page.locator("#tabs button")).toHaveCount(3);
+  await expect(page.locator("#album-title")).toHaveText("Grundkort: 0/12");
+  await page.getByRole("button", { name: "Tryckfel" }).click();
+  await expect(page.locator("#album-title")).toHaveText("Tryckfel: 0");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 
-test("testknappen ger mynt gång på gång", async ({ page }) => {
+test("börja om kräver bekräftelse", async ({ page }) => {
   await page.goto("/");
-  for (let i = 0; i < 3; i++) await page.locator("#test-coins").click();
-  await expect(page.locator("#coins")).toHaveText("3300");
-});
-
-test("köp toploaders, sätt i ett kort och ta ur det", async ({ page }) => {
-  await page.addInitScript(() => localStorage.getItem("paketoppnaren-1") || localStorage.setItem("paketoppnaren-1", JSON.stringify(
-    { coins: 2250, owned: { zmej: 1 }, chestAt: Date.now(), giftDay: "", opened: 0 })));
-  await page.goto("/");
-  await expect(page.locator("#buy-one")).toBeHidden();
-  await page.locator("#to-shop").click();
-  await expect(page.locator("#home-view")).toBeHidden();
-  await page.locator("#buy-bundle").click();
-  await page.locator("#buy-one").click();
-  await expect(page.locator("#stock")).toHaveText("Lediga: 11");
-  await expect(page.locator("#coins")).toHaveText("0");
-  await page.locator("#shop-view .to-home").click();
-  await page.locator("#to-binder").click();
-  await page.getByRole("button", { name: "Sagoriket" }).click();
-  await page.getByRole("button", { name: /Zmej/ }).click();
-  await page.getByRole("button", { name: "Sätt i toploader (11 lediga)" }).click();
-  await expect(page.locator("#pockets .sleeve")).toHaveCount(1);
-  await page.reload();
-  await page.locator("#to-binder").click();
-  await page.getByRole("button", { name: "Sagoriket" }).click();
-  await page.locator("#pockets .sleeve").click();
-  await page.getByRole("button", { name: "Ta ur toploadern" }).click();
-  await expect(page.locator("#pockets .sleeve")).toHaveCount(0);
-});
-
-test("tryckfel hamnar på egen flik och kan inte säljas", async ({ page }) => {
-  await page.addInitScript(() => { Math.random = () => 0; });
-  await page.goto("/");
-  await page.locator(".pack-garden").click();
-  for (let i = 0; i < 3; i++) await page.locator(".back").first().click();
-  await expect(page.locator("#table .value").first()).toContainText("Kan inte säljas");
-  await expect(page.locator("#sell")).toBeDisabled();
-  await page.locator("#to-binder").click();
-  await page.getByRole("button", { name: "Tryckfel", exact: true }).click();
-  await expect(page.locator("#binder-title")).toHaveText("Tryckfel: 1 hittade");
-  await expect(page.locator("#pockets .mis-spegelvand")).toHaveCount(1);
-});
-
-test("gudapaketet visas först när det sista kortet har vänts", async ({ page }) => {
-  await page.addInitScript(() => {
-    Math.random = () => 0.999; // ger Kosjtjej
-    const ids = ["domovoj", "bannik", "lesjij", "rusalka", "vodjanoj", "poludnitsa", "babajaga", "eldfageln", "zmej"];
-    localStorage.setItem("paketoppnaren-1", JSON.stringify(
-      { coins: 1000, owned: Object.fromEntries(ids.map(id => [id, 1])), chestAt: Date.now(), giftDay: "", opened: 0 }));
-  });
-  await page.goto("/");
-  await expect(page.locator(".pack-gudarna")).toBeHidden();
-  await page.locator(".pack-sagoriket").click();
-  await expect(page.locator(".pack-gudarna")).toBeHidden();
-  for (let i = 0; i < 3; i++) await page.locator(".back").first().click();
-  await expect(page.locator(".pack-gudarna")).toBeVisible();
-  await page.locator("#to-binder").click();
-  await expect(page.getByRole("button", { name: "Gudarna" })).toBeVisible();
+  await page.locator("#test-money").click();
+  await page.locator("#reset").click();
+  await page.locator("#reset-confirm").click();
+  await expect(page.locator("#balance")).toHaveText("120,00 kr");
 });

@@ -1,70 +1,25 @@
-/* Folkkonst: linneduk, sot och krapprött. Ramfärgen visar sällsynthet. */
-:root { --bg:#e8e4d8; --paper:#f6f3e9; --ink:#1d1a17; --red:#9e2b1f; --vanlig:#6b6257; --ovanlig:#2f6b4a; --sallsynt:#245a96; --legendarisk:#b07d0c; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#17151a; --paper:#242027; --ink:#efe8da; --red:#e0685a; --vanlig:#9b9284; --ovanlig:#62b589; --sallsynt:#6ea8ea; --legendarisk:#e9b53c; color-scheme:dark; } }
-:root[data-theme="dark"] { --bg:#17151a; --paper:#242027; --ink:#efe8da; --red:#e0685a; --vanlig:#9b9284; --ovanlig:#62b589; --sallsynt:#6ea8ea; --legendarisk:#e9b53c; color-scheme:dark; }
-body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 Georgia, serif; }
-main { max-width:44rem; margin:auto; padding:1rem 16px 3rem; }
-header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; border-bottom:6px double var(--red); }
-h1 { color:var(--red); margin:.3rem 0; } h3 { margin:.3rem 0 0; }
-.purse { font-size:1.3rem; font-variant-numeric:tabular-nums; }
-nav { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
-button { font:inherit; color:var(--ink); background:var(--paper); border:2px solid var(--ink); padding:.4rem .8rem; cursor:pointer; }
-button:disabled { opacity:.45; cursor:default; }
-button:focus-visible { outline:3px solid var(--sallsynt); }
-.opening { text-align:center; }
-#open { background:var(--red); color:var(--paper); font-size:1.15rem; padding:.7rem 1.4rem; }
-.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(9.5rem, 1fr)); gap:10px; }
-.card, .back { --frame:var(--vanlig); position:relative; min-height:17rem; box-sizing:border-box; background:var(--paper); border:4px solid var(--frame); outline:1px solid var(--frame); outline-offset:-8px; padding:14px 12px; text-align:center; }
-.ovanlig { --frame:var(--ovanlig); } .sallsynt { --frame:var(--sallsynt); } .legendarisk { --frame:var(--legendarisk); }
-.card p { margin:.3rem 0; font-size:.85rem; } .rarity { color:var(--frame); font-weight:bold; }
-.card svg { width:100%; height:7rem; fill:var(--ink); }
-.card svg .cut { fill:var(--paper); }
-.card svg .line { fill:none; stroke:var(--ink); stroke-width:3; } .card svg .thick { stroke-width:7; }
-.badge { position:absolute; top:10px; right:10px; background:var(--red); color:var(--paper); padding:0 .4rem; font-size:.8rem; }
-.back { font-size:1.3rem; background:repeating-linear-gradient(45deg, var(--paper) 0 9px, var(--bg) 9px 18px); }
-.back:not(.vanlig) { animation:glow 1s ease-in-out infinite alternate; }
-@keyframes glow { from { box-shadow:0 0 2px var(--frame); } to { box-shadow:0 0 22px 6px var(--frame); } }
-@media (prefers-reduced-motion: reduce) { .back:not(.vanlig) { animation:none; box-shadow:0 0 16px 4px var(--frame); } }
-.missing { display:flex; flex-direction:column; justify-content:center; align-items:center; border-style:dashed; }
-.missing b { font-size:3rem; color:var(--frame); }
-
-/* Bindaren: flikar, en sida med fickor och det stora kortet. */
-.binder { margin-top:12px; }
-.tabs { display:flex; gap:4px; overflow-x:auto; margin-top:12px; }
-.tabs button { white-space:nowrap; border-bottom:0; }
-.tabs [aria-pressed="true"] { background:var(--red); color:var(--paper); }
-.binder h2 { border-top:6px double var(--red); margin:0; padding:.6rem 0; font-size:1.2rem; }
-.pockets { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; max-width:30rem; margin:auto; }
-.pocket { aspect-ratio:5/7; min-width:0; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:4px; padding:6px; border:3px solid var(--frame, var(--vanlig)); overflow-wrap:anywhere; font-size:.85rem; }
-.pocket svg { width:100%; max-height:60%; fill:var(--ink); }
-.pocket .cut { fill:var(--paper); } .pocket .line { fill:none; stroke:var(--ink); stroke-width:3; } .pocket .thick { stroke-width:7; }
-.pocket.missing { border-style:dashed; background:transparent; }
-.pocket.missing b { font-size:2rem; }
-.empty { aspect-ratio:5/7; border:1px dashed var(--vanlig); opacity:.4; }
-.pager { display:flex; justify-content:center; align-items:center; gap:1rem; margin-top:12px; font-variant-numeric:tabular-nums; }
-dialog { width:min(17rem, 85vw); padding:12px; background:var(--bg); color:var(--ink); border:2px solid var(--ink); text-align:center; }
-dialog::backdrop { background:rgb(0 0 0 / .6); }
-dialog form { margin-top:10px; }
-#test-coins { border-style:dashed; }
-/* Butiken: en ruta per vara. */
-.shop { margin-top:12px; }
-.shop h2 { border-bottom:6px double var(--red); padding-bottom:.4rem; }
-.ware { background:var(--paper); border:2px solid var(--ink); padding:12px; margin-bottom:12px; }
-.ware h3 { margin-top:0; }
-.offers { display:flex; flex-wrap:wrap; gap:8px; }
-/* Toploader: blank plast utanpå kortet. */
-.sleeve { position:relative; box-shadow:0 0 0 3px rgb(190 215 235 / .9), 0 0 0 4px var(--ink), 0 4px 10px rgb(0 0 0 / .35); }
-.sleeve::after { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(115deg, transparent 30%, rgb(255 255 255 / .3) 40%, transparent 50%, transparent 68%, rgb(255 255 255 / .18) 74%, transparent 80%); }
-#detail-body .sleeve { margin:6px 6px 12px; }
-/* Paketen: en färg per serie. */
-.packs { display:grid; grid-template-columns:repeat(auto-fill, minmax(9.5rem, 1fr)); gap:8px; margin-bottom:12px; }
-.pack { --serie:var(--ink); display:flex; flex-direction:column; gap:2px; padding:.8rem .4rem; border:3px solid var(--serie); border-top-width:14px; }
-.pack-garden { --serie:#a4552a; } .pack-skogen { --serie:#3f7a45; } .pack-vattnet { --serie:#2e7f96; }
-.pack-falten { --serie:#b9901f; } .pack-sagoriket { --serie:#9e2b1f; } .pack-gudarna { --serie:#6b4a9e; }
-.value { border-top:1px solid var(--frame); padding-top:.3rem; font-weight:bold; }
-/* Tryckfel. */
-.mis-spegelvand svg { transform:scaleX(-1); }
-.mis-forskjutet svg { filter:drop-shadow(7px 4px 0 var(--red)); }
-.mis-felfargad svg, .mis-felfargad svg .line { fill:#c2378f; stroke:#c2378f; }
-.mis-felfargad svg .line { fill:none; }
-.pack[hidden] { display:none; }
+/* Enkelt och rent: text, märken och små ikoner. */
+:root { --bg:#f4f4f2; --panel:#fff; --ink:#1c1c1e; --muted:#5c5c63; --line:#c9c9ce; --accent:#8e2a1f; --rare:#1f5fa8; --epic:#6d3aa8; --legendary:#8a6000; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#17171a; --panel:#222227; --ink:#ececee; --muted:#a5a5ae; --line:#45454d; --accent:#e06a5a; --rare:#74aef0; --epic:#bb93ee; --legendary:#e5b64a; color-scheme:dark; } }
+:root[data-theme="dark"] { --bg:#17171a; --panel:#222227; --ink:#ececee; --muted:#a5a5ae; --line:#45454d; --accent:#e06a5a; --rare:#74aef0; --epic:#bb93ee; --legendary:#e5b64a; color-scheme:dark; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.4 system-ui, sans-serif; }
+main { max-width:46rem; margin:auto; padding:1rem 16px 3rem; }
+[hidden] { display:none !important; }
+header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:8px; }
+h1 { margin:0; font-size:1.4rem; color:var(--accent); } h2 { font-size:1.1rem; } h3 { margin:0; font-size:1rem; }
+#balance { margin:0; font-size:1.3rem; font-variant-numeric:tabular-nums; }
+nav, .actions { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:10px 0; }
+.column { flex-direction:column; align-items:flex-start; }
+button, select { font:inherit; color:var(--ink); background:var(--panel); border:1px solid var(--line); border-radius:4px; padding:.45rem .7rem; }
+button { cursor:pointer; } button:disabled { opacity:.45; cursor:default; }
+button[aria-pressed="true"], .primary { background:var(--accent); color:var(--panel); border-color:var(--accent); }
+select { max-width:100%; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(10.5rem, 1fr)); gap:8px; margin-bottom:8px; }
+.card, .row { background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:10px; min-width:0; overflow-wrap:anywhere; }
+.row { margin-bottom:8px; } .row p, .card p { margin:.35rem 0; }
+.missing { border-style:dashed; color:var(--muted); }
+.sub { color:var(--muted); font-size:.85rem; }
+.badge { display:inline-block; border:1px solid currentColor; border-radius:3px; padding:0 .35rem; margin:0 4px 4px 0; font-size:.8rem; }
+.rare { color:var(--rare); } .epic { color:var(--epic); } .legendary { color:var(--legendary); } .warn { color:var(--accent); }
+.price { font-weight:600; font-variant-numeric:tabular-nums; }
+#combo { font-size:1.1rem; font-variant-numeric:tabular-nums; }

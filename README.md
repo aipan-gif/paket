@@ -1,17 +1,14 @@
-# Paketöppnaren
+# Slaviska Sägner: Kortsamling
 
-Öppna paket med väsen ur slavisk mytologi och fyll albumet. Bara låtsaspengar.
+Köp paket ur sex serier, avtäck korten, fyll albumet och sälj dubbletter i följd för en kombobonus. En full serie ger ett forntida mynt som öppnar ett gudapaket. Bara låtsaspengar. Inga bilder: kort visas med text och märken.
 
 På Windows: dubbelklicka på `Starta.bat`. Annars `npm start`. Tester: `npm test`, gränssnittstester: `npm run test:ui` (kör först `npm install` och `npx playwright install chromium`). Balans: `npm run balans`.
 
-Knappen Testmynt ger 1000 mynt per klick. Stäng av den med `testMode.enabled: false` i `src/config.js`.
+## Filer
+- `src/config.js`: alla siffror (priser, odds, kombo, robotar). De flesta är förslag.
+- `src/content/catalog.js`: de 72 grundkorten och 6 gudakorten
+- `src/engine/`: reglerna (pengar, slump, paket, album, kombo, ritual, robotar, toploaders, sparning)
+- `src/ui/`, `src/main.js`, `index.html`, `style.css`: det som visas
+- `tests/`, `ui-tests/`, `tools/balance.js`
 
-Korten samlas i en bindare, som öppnas med knappen Bindaren och har en flik per samling och nio fickor per sida (ändras i `src/config.js`). Klicka på en ficka för att läsa kortet eller byta till dig det. Nya kort läggs i `src/content/sets/`, så tillkommer sidor av sig själva. Ett kort utan eget motiv i `src/ui/art.js` får en stjärna.
-
-Butiken har en egen knapp. Där köps toploaders, en eller tio åt gången. Sällsynta och legendariska kort kan sättas i dem från bindaren. De ändrar bara utseendet och kan flyttas. Priserna står i `src/config.js`.
-
-Fem samlingar med ett paket var syns från start. Gudarna är hemliga: paketet och fliken dyker upp först när alla andra kort är hittade. Varje kort har ett säljvärde efter sällsynthet och samling, och dubbletter säljs för att köpa nya paket. Byten mot saknade kort räknar bara dubbletter från lika dyra eller dyrare samlingar.
-
-Ibland har ett kort tryckfel. Sådana hamnar under fliken Tryckfel och kan inte säljas.
-
-Siffrorna i `src/config.js` är förslag. Kortbilderna är platshållare.
+Testknappen för pengar stängs av med `testMode.enabled: false`.
