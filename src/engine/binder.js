@@ -12,7 +12,7 @@ export function binderPage(state, cards, set, page, size = config.binder.pockets
     total: all.length,
     found: all.filter(card => count(state, card.id)).length,
     slots: all.slice(current * size, (current + 1) * size)
-      .map((card, i) => ({ card, number: current * size + i + 1, owned: count(state, card.id) })),
+      .map((card, i) => ({ card, number: current * size + i + 1, owned: count(state, card.id), loaded: Boolean(state.loaded?.[card.id]) })),
     empty: size - Math.max(0, Math.min(size, all.length - current * size))
   };
 }

@@ -4,7 +4,7 @@ import { cards } from "../content/cards.js";
 import { drawPack } from "./pack.js";
 import { done, fail } from "./money.js";
 
-export const newGame = now => ({ coins: config.startCoins, owned: {}, chestAt: now, giftDay: "", opened: 0 });
+export const newGame = now => ({ coins: config.startCoins, owned: {}, chestAt: now, giftDay: "", opened: 0, toploaders: 0, loaded: {} });
 
 const card = id => cards.find(c => c.id === id);
 export const count = (state, id) => state.owned[id] || 0;

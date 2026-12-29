@@ -57,3 +57,22 @@ test("testknappen ger mynt gång på gång", async ({ page }) => {
   for (let i = 0; i < 3; i++) await page.locator("#test-coins").click();
   await expect(page.locator("#coins")).toHaveText("3300");
 });
+
+test("köp toploaders, sätt i ett kort och ta ur det", async ({ page }) => {
+  await page.addInitScript(() => localStorage.getItem("paketoppnaren-1") || localStorage.setItem("paketoppnaren-1", JSON.stringify(
+    { coins: 2250, owned: { zmej: 1 }, chestAt: Date.now(), giftDay: "", opened: 0 })));
+  await page.goto("/");
+  await page.locator("#buy-bundle").click();
+  await page.locator("#buy-one").click();
+  await expect(page.locator("#stock")).toHaveText("Lediga: 11");
+  await expect(page.locator("#coins")).toHaveText("0");
+  await page.locator("#to-binder").click();
+  await page.getByRole("button", { name: /Zmej/ }).click();
+  await page.getByRole("button", { name: "Sätt i toploader (11 lediga)" }).click();
+  await expect(page.locator("#pockets .sleeve")).toHaveCount(1);
+  await page.reload();
+  await page.locator("#to-binder").click();
+  await page.locator("#pockets .sleeve").click();
+  await page.getByRole("button", { name: "Ta ur toploadern" }).click();
+  await expect(page.locator("#pockets .sleeve")).toHaveCount(0);
+});

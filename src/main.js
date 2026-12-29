@@ -4,6 +4,7 @@ import { newGame, openPack, sellSpares, tradeFor } from "./engine/game.js";
 import { addTestCoins, emptyChest, takeGift } from "./engine/money.js";
 import { load, save } from "./ui/storage.js";
 import { renderShop } from "./ui/shop.js";
+import { buyToploaders, insertCard, removeCard } from "./engine/toploader.js";
 import { showView } from "./ui/views.js";
 import { showTestButton } from "./ui/testmode.js";
 import { createBinder } from "./ui/binder.js";
@@ -13,7 +14,11 @@ import { $ } from "./ui/dom.js";
 const state = load(newGame(Date.now()));
 const today = () => new Date().toLocaleDateString("sv-SE");
 let hidden = 0; // kort som ännu inte vänts
-const binder = createBinder(id => act(tradeFor(state, id)));
+const binder = createBinder({
+  trade: id => act(tradeFor(state, id)),
+  insert: id => act(insertCard(state, id)),
+  remove: id => act(removeCard(state, id))
+});
 
 function render() {
   renderShop(state, Date.now(), today());
@@ -43,6 +48,8 @@ $("open").onclick = () => {
 $("gift").onclick = () => act(takeGift(state, today()));
 $("chest").onclick = () => act(emptyChest(state, Date.now()));
 $("sell").onclick = () => act(sellSpares(state));
+$("buy-one").onclick = () => act(buyToploaders(state));
+$("buy-bundle").onclick = () => act(buyToploaders(state, true));
 
 $("to-binder").onclick = () => showView("binder");
 $("to-shop").onclick = () => showView("shop");

@@ -16,4 +16,10 @@ export function renderShop(state, now, day) {
   $("chest").disabled = !chest;
   $("sell").textContent = `Sälj dubbletter (${spares(state)})`;
   $("sell").disabled = !spares(state);
+  const { price, bundleSize, bundlePrice } = config.toploader;
+  $("buy-one").textContent = `1 toploader (${price})`;
+  $("buy-one").disabled = state.coins < price;
+  $("buy-bundle").textContent = `${bundleSize} toploaders (${bundlePrice})`;
+  $("buy-bundle").disabled = state.coins < bundlePrice;
+  $("stock").textContent = `Lediga: ${state.toploaders}`;
 }
