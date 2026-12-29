@@ -9,17 +9,22 @@
 <body>
 <main>
   <header><h1>Paketöppnaren</h1><p class="purse"><span id="coins">0</span> mynt</p></header>
+  <div id="shop-view">
   <nav>
+    <button id="to-binder">Bindaren</button>
     <button id="gift">Dagens gåva</button>
     <button id="chest">Töm kistan</button>
     <button id="sell">Sälj dubbletter</button>
+    <button id="test-coins" hidden></button>
   </nav>
   <section class="opening">
     <button id="open">Öppna paket</button>
     <p id="message" role="status"></p>
     <div id="table" class="grid"></div>
   </section>
-  <section class="binder" aria-label="Kortbindare">
+  </div>
+  <section id="binder-view" class="binder" aria-label="Kortbindare" hidden>
+    <button id="to-shop">‹ Tillbaka</button>
     <div id="tabs" class="tabs"></div>
     <h2 id="binder-title">Bindaren</h2>
     <div id="pockets" class="pockets"></div>

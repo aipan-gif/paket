@@ -28,5 +28,12 @@ export function takeGift(state, day) {
   return done({ type: "coins", coins: config.dailyGift });
 }
 
+// Bara för testning. Kan användas hur många gånger som helst.
+export function addTestCoins(state) {
+  if (!config.testMode.enabled) return fail("Testläget är avstängt");
+  state.coins += config.testMode.coins;
+  return done({ type: "coins", coins: config.testMode.coins });
+}
+
 export const done = (...events) => ({ ok: true, reason: "", events });
 export const fail = reason => ({ ok: false, reason, events: [] });

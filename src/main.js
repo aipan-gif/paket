@@ -1,9 +1,11 @@
 // Kopplar ihop reglerna med skärmen. Inga egna regler här.
 import { cards } from "./content/cards.js";
 import { newGame, openPack, sellSpares, tradeFor } from "./engine/game.js";
-import { emptyChest, takeGift } from "./engine/money.js";
+import { addTestCoins, emptyChest, takeGift } from "./engine/money.js";
 import { load, save } from "./ui/storage.js";
 import { renderShop } from "./ui/shop.js";
+import { showView } from "./ui/views.js";
+import { showTestButton } from "./ui/testmode.js";
 import { createBinder } from "./ui/binder.js";
 import { cardBack } from "./ui/cardview.js";
 import { $ } from "./ui/dom.js";
@@ -41,6 +43,10 @@ $("open").onclick = () => {
 $("gift").onclick = () => act(takeGift(state, today()));
 $("chest").onclick = () => act(emptyChest(state, Date.now()));
 $("sell").onclick = () => act(sellSpares(state));
+
+$("to-binder").onclick = () => showView("binder");
+$("to-shop").onclick = () => showView("shop");
+showTestButton(() => act(addTestCoins(state)));
 
 save(state);
 render();

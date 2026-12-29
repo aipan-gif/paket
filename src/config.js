@@ -1,6 +1,8 @@
 // Alla justerbara siffror. Inget annat ställe får ha egna.
 export const config = {
   startCoins: 300,
+  // Testknappen. Sätt enabled till false innan andra får spelet.
+  testMode: { enabled: true, coins: 1000 },
   binder: { pocketsPerPage: 9 },
   dailyGift: 200,
   chest: { coinsPerStep: 10, stepMinutes: 5, max: 200 },

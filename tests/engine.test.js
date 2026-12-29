@@ -55,3 +55,14 @@ test("gåvan ges en gång per dag, även om klockan vrids tillbaka", () => {
   assert.equal(takeGift(s, "2026-12-28").ok, false);
   assert.equal(takeGift(s, "2026-12-30").ok, true);
 });
+
+test("testmynt kan läggas till om och om igen, men inte när testläget är av", async () => {
+  const { addTestCoins } = await import("../src/engine/money.js");
+  const s = newGame(0);
+  addTestCoins(s);
+  addTestCoins(s);
+  assert.equal(s.coins, config.startCoins + 2 * config.testMode.coins);
+  config.testMode.enabled = false;
+  assert.equal(addTestCoins(s).ok, false);
+  config.testMode.enabled = true;
+});

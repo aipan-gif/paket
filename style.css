@@ -29,7 +29,8 @@ button:focus-visible { outline:3px solid var(--sallsynt); }
 .missing b { font-size:3rem; color:var(--frame); }
 
 /* Bindaren: flikar, en sida med fickor och det stora kortet. */
-.tabs { display:flex; gap:4px; overflow-x:auto; margin-top:1.5rem; }
+.binder { margin-top:12px; }
+.tabs { display:flex; gap:4px; overflow-x:auto; margin-top:12px; }
 .tabs button { white-space:nowrap; border-bottom:0; }
 .tabs [aria-pressed="true"] { background:var(--red); color:var(--paper); }
 .binder h2 { border-top:6px double var(--red); margin:0; padding:.6rem 0; font-size:1.2rem; }
@@ -44,3 +45,4 @@ button:focus-visible { outline:3px solid var(--sallsynt); }
 dialog { width:min(17rem, 85vw); padding:12px; background:var(--bg); color:var(--ink); border:2px solid var(--ink); text-align:center; }
 dialog::backdrop { background:rgb(0 0 0 / .6); }
 dialog form { margin-top:10px; }
+#test-coins { border-style:dashed; }

@@ -54,7 +54,7 @@ export function createBinder(onTrade) {
   $("prev").onclick = () => turn(-1);
   $("next").onclick = () => turn(1);
   document.addEventListener("keydown", event => {
-    if ($("detail").open) return;
+    if ($("binder-view").hidden || $("detail").open) return;
     if (event.key === "ArrowLeft") turn(-1);
     if (event.key === "ArrowRight") turn(1);
   });
