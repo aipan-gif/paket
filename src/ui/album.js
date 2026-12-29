@@ -7,6 +7,7 @@ import { albumSlots, paginate } from "../engine/binder.js";
 import { ritualKnown } from "../engine/ritual.js";
 import { $, el, button } from "./dom.js";
 import { cardFace } from "./cardview.js";
+import { renderToploaders } from "./toploaders.js";
 
 const tabs = { base: "Grundkort", variants: "Varianter", misprints: "Tryckfel", gods: "Gudakort" };
 
@@ -25,6 +26,7 @@ export class Album {
 
   render(state) {
     this.state = state;
+    renderToploaders(state, this.actions.buySleeves);
     if (!series[this.series]) this.series = Object.keys(series)[0]; // setet kan ha tagits bort
     $("tabs").replaceChildren(
       ...Object.entries(tabs)

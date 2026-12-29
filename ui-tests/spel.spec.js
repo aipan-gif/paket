@@ -209,7 +209,16 @@ test("paketen står i en kolumn till vänster, billigast överst", async ({ page
   const [first, second] = [await packs.nth(0).boundingBox(), await packs.nth(1).boundingBox()];
   expect(second.x).toBe(first.x);
   expect(second.y).toBeGreaterThan(first.y);
-  expect((await page.locator("#toploaders").boundingBox()).x).toBeGreaterThan(first.x + first.width);
+  expect((await page.locator(".content").boundingBox()).x).toBeGreaterThan(first.x + first.width);
+  await expect(page.locator("#toploaders")).toBeHidden();
   await page.getByRole("button", { name: "Albumet" }).click();
   await expect(page.locator("#series")).toBeHidden();
+});
+
+test("toploaders köps i albumet", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#test-money").click();
+  await page.getByRole("button", { name: "Albumet" }).click();
+  await page.locator("#buy-one").click();
+  await expect(page.locator("#toploaders h3")).toHaveText("Toploaders: 1 lediga");
 });

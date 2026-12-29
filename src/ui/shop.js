@@ -1,5 +1,4 @@
-// Butiken: paketkolumnen (billigast överst) och toploaders.
-import { config } from "../config.js";
+// Butiken: paketkolumnen (billigast överst).
 import { series } from "../content/library.js";
 import { packPrice } from "../engine/pack.js";
 import { baseCards } from "../content/library.js";
@@ -39,19 +38,6 @@ export class Shop {
             button("Öppna", () => this.actions.open(id), { className: "open", disabled: !state.packs[id] })
           )
         );
-      })
-    );
-    const { price, bundleSize, bundlePrice } = config.toploader;
-    $("toploaders").replaceChildren(
-      el("h3", { textContent: `Toploaders: ${state.toploaders} lediga` }),
-      el("p", { textContent: "För episka och legendariska kort." }),
-      button(`1 för ${formatOre(price)}`, () => this.actions.sleeves(false), {
-        id: "buy-one",
-        disabled: balanceOre < price
-      }),
-      button(`${bundleSize} för ${formatOre(bundlePrice)}`, () => this.actions.sleeves(true), {
-        id: "buy-bundle",
-        disabled: balanceOre < bundlePrice
       })
     );
   }

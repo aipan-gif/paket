@@ -51,11 +51,11 @@ function show(result) {
 
 const shop = new Shop({
   buy: id => act(buyPack(state, id)),
-  open: id => show(openPack(state, id, { now: Date.now() })),
-  sleeves: bundle => act(buyToploaders(state, bundle))
+  open: id => show(openPack(state, id, { now: Date.now() }))
 });
 
 const album = new Album({
+  buySleeves: bundle => act(buyToploaders(state, bundle)),
   sleeve: id => act(toggleSleeve(state, id)),
   trade: id => {
     const make = card => createInstance(state, card, { now: Date.now(), finish: "standard", misprint: null });
