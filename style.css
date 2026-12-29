@@ -32,3 +32,4 @@ textarea { width:100%; min-height:5rem; }
 .editrow input[type="text"] { flex:1 1 10rem; min-width:0; }
 .thumb { width:64px; height:48px; object-fit:cover; }
 canvas.paint { display:block; width:100%; max-width:480px; aspect-ratio:4/3; background:#fff; border:1px solid var(--line); touch-action:none; cursor:crosshair; }
+#save-warning { border:2px solid var(--accent); padding:8px; font-weight:600; }

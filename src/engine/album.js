@@ -9,9 +9,9 @@ export const owned = (state, cardId) => instances(state, cardId).filter(c => !c.
 export const all = state => Object.values(state.album).flat().filter(c => cardById(c.cardId));
 
 export function addInstance(state, instance) {
-  if (all(state).some(c => c.instanceId === instance.instanceId)) return false;
+  if (instances(state, instance.cardId).some(c => c.instanceId === instance.instanceId)) return false;
   (state.album[instance.cardId] ||= []).push(instance);
-  mintCoins(state);
+  mintCoins(state, [instance.seriesId]);
   return true;
 }
 
@@ -21,8 +21,10 @@ export function removeInstance(state, instance) {
 }
 
 // Ett mynt per serie, en enda gång. Tryckfel räknas inte.
-export function mintCoins(state) {
-  for (const [seriesId, progress] of Object.entries(state.series)) {
+export function mintCoins(state, seriesIds = Object.keys(state.series)) {
+  for (const seriesId of seriesIds) {
+    const progress = state.series[seriesId];
+    if (!progress) continue; // gudakorten hör inte till någon serie
     const cards = baseCards.filter(c => c.seriesId === seriesId);
     progress.baseOwnedIds = cards.filter(c => owned(state, c.id).length).map(c => c.id);
     // Egna set ger inga mynt.

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { config } from "../src/config.js";
 import { baseCards, series, godCards } from "../src/content/catalog.js";
-import { newGame, parseSave } from "../src/engine/state.js";
+import { newGame, parseSave, serialize } from "../src/engine/state.js";
 import { addInstance, excess, owned, tradeFor, mintCoins } from "../src/engine/album.js";
 import { botTick, upgradeBots } from "../src/engine/bots.js";
 import { cashOut, comboBps, feed, settleExpired } from "../src/engine/combo.js";
@@ -144,8 +144,10 @@ test("robotarna följer nivå, paus och behåll-ett", () => {
 test("sparning överlever omladdning, trasig data förkastas", () => {
   const s = newGame(0);
   fillSeries(s, "sodern");
-  const back = parseSave(JSON.stringify(s), 0);
-  assert.deepEqual(back, s);
+  give(s, "sodern-1", { misprint: "cmyk", finish: "hologram" });
+  const god = createInstance(s, godCards[0], plain);
+  addInstance(s, god);
+  assert.deepEqual(parseSave(serialize(s), 0), s);
   for (const bad of ["{", "null", "{}", JSON.stringify({ ...s, balanceOre: -1 }), JSON.stringify({ ...s, album: null })])
     assert.equal(parseSave(bad, 0), null, bad);
 });
@@ -160,4 +162,13 @@ test("albumet delas i sidor", () => {
   const s = newGame(0);
   assert.deepEqual([albumSlots(s, "base", "sagor").length, albumSlots(s, "gods").length, albumSlots(s, "misprints").length], [12, 6, 0]);
   assert.deepEqual([paginate(albumSlots(s, "base", "sagor"), 9).page, paginate([], 3).pages], [1, 1]);
+});
+
+test("sparningen är kompakt, gamla sparningar läses och trasiga rader förkastas", () => {
+  const s = newGame(0);
+  for (let i = 0; i < 100; i++) give(s, "sagor-7");
+  assert.ok(serialize(s).length < JSON.stringify(s).length / 3);
+  const old = JSON.stringify({ ...s, schemaVersion: 1 });
+  assert.deepEqual(parseSave(old, 0), s);
+  assert.equal(parseSave(serialize(s).replace("[[1,", "[[-1,"), 0), null);
 });

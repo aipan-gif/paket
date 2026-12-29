@@ -1,4 +1,6 @@
-import { newGame, parseSave } from "../engine/state.js";
+import { newGame, parseSave, serialize } from "../engine/state.js";
+
+import { $ } from "./dom.js";
 
 const KEY = "slaviska-sagner-1";
 
@@ -13,6 +15,9 @@ export function load(now) {
   return newGame(now);
 }
 
+// Går det inte att spara får spelaren veta det, tills det går igen.
 export function save(state) {
-  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* spelet går ändå */ }
+  let ok = true;
+  try { localStorage.setItem(KEY, serialize(state)); } catch { ok = false; }
+  $("save-warning").hidden = ok;
 }

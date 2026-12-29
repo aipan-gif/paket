@@ -20,7 +20,7 @@ test("köp, öppna steg för steg, pris under kortet och sparning", async ({ pag
 test("mynt, ritual och robotar fungerar efter omladdning", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(async () => {
-    const { newGame } = await import("/src/engine/state.js");
+    const { newGame, serialize } = await import("/src/engine/state.js");
     const { addInstance } = await import("/src/engine/album.js");
     const { createInstance } = await import("/src/engine/pack.js");
     const { baseCards } = await import("/src/content/catalog.js");
@@ -28,7 +28,7 @@ test("mynt, ritual och robotar fungerar efter omladdning", async ({ page }) => {
     s.balanceOre = 1000000;
     for (const card of baseCards.filter(c => c.seriesId === "sagor"))
       for (let i = 0; i < 2; i++) addInstance(s, createInstance(s, card, { finish: "standard", misprint: null }));
-    localStorage.setItem("slaviska-sagner-1", JSON.stringify(s));
+    localStorage.setItem("slaviska-sagner-1", serialize(s));
   });
   await page.reload();
   await page.getByRole("button", { name: "Sälj", exact: true }).click();
@@ -75,13 +75,13 @@ test("bilden visas när den finns, annars bara text", async ({ page }) => {
   await page.route("**/assets/cards/sagor-7.webp", route => route.fulfill({ body: png, contentType: "image/png" }));
   await page.goto("/");
   await page.evaluate(async () => {
-    const { newGame } = await import("/src/engine/state.js");
+    const { newGame, serialize } = await import("/src/engine/state.js");
     const { addInstance } = await import("/src/engine/album.js");
     const { createInstance } = await import("/src/engine/pack.js");
     const { cardById } = await import("/src/content/catalog.js");
     const s = newGame(Date.now());
     for (const id of ["sagor-1", "sagor-7"]) addInstance(s, createInstance(s, cardById(id), { finish: "standard", misprint: null }));
-    localStorage.setItem("slaviska-sagner-1", JSON.stringify(s));
+    localStorage.setItem("slaviska-sagner-1", serialize(s));
   });
   await page.reload();
   await page.getByRole("button", { name: "Albumet" }).click();
@@ -122,4 +122,12 @@ test("verkstaden: skapa set med ritad bild, köp paket, dela och ta bort", async
   await page.locator(".confirm").click();
   await page.getByRole("button", { name: "Butiken" }).click();
   await expect(page.locator("#series > article")).toHaveCount(6);
+});
+
+test("spelaren varnas när det inte går att spara", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#save-warning")).toBeHidden();
+  await page.evaluate(() => { Storage.prototype.setItem = () => { throw new Error("full"); }; });
+  await page.locator("#test-money").click();
+  await expect(page.locator("#save-warning")).toBeVisible();
 });
