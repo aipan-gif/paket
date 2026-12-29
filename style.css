@@ -3,7 +3,7 @@
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#17171a; --panel:#222227; --ink:#ececee; --muted:#a5a5ae; --line:#45454d; --accent:#e06a5a; --rare:#74aef0; --epic:#bb93ee; --legendary:#e5b64a; color-scheme:dark; } }
 :root[data-theme="dark"] { --bg:#17171a; --panel:#222227; --ink:#ececee; --muted:#a5a5ae; --line:#45454d; --accent:#e06a5a; --rare:#74aef0; --epic:#bb93ee; --legendary:#e5b64a; color-scheme:dark; }
 body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.4 system-ui, sans-serif; }
-main { max-width:46rem; margin:auto; padding:1rem 16px 3rem; }
+main { max-width:62rem; margin:auto; padding:1rem 16px 3rem; }
 [hidden] { display:none !important; }
 header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:8px; }
 h1 { margin:0; font-size:1.4rem; color:var(--accent); } h2 { font-size:1.1rem; } h3 { margin:0; font-size:1rem; }
@@ -24,6 +24,12 @@ select { max-width:100%; }
 .price { font-weight:600; font-variant-numeric:tabular-nums; }
 #combo { font-size:1.1rem; font-variant-numeric:tabular-nums; }
 .art { display:block; width:100%; height:auto; margin-bottom:8px; border-radius:3px; }
+/* Butiken: paketen i en kolumn till vänster, resten till höger. */
+.board { display:flex; align-items:flex-start; gap:16px; }
+.content { flex:1; min-width:0; }
+#series { flex:0 0 17rem; margin-top:10px; }
+.buttons { display:flex; flex-wrap:wrap; gap:6px; }
+@media (max-width:640px) { .board { flex-direction:column; align-items:stretch; } #series { flex:none; } }
 /* Verkstaden. */
 input, textarea { font:inherit; color:var(--ink); background:var(--panel); border:1px solid var(--line); border-radius:4px; padding:.45rem .6rem; max-width:100%; box-sizing:border-box; }
 input[type="color"] { width:3rem; height:2.4rem; padding:2px; }

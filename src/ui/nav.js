@@ -6,6 +6,7 @@ export function setupNav(select) {
 }
 
 export function showView(view) {
+  $("series").hidden = view !== "shop"; // paketkolumnen hör till butiken
   for (const { dataset } of $("nav").children) $(`${dataset.view}-view`).hidden = dataset.view !== view;
   for (const button of $("nav").children) button.ariaPressed = String(button.dataset.view === view);
 }

@@ -190,3 +190,26 @@ test("stående kortbilder visas hela", async ({ page }) => {
   const { width, height } = await art.boundingBox();
   expect(width / height).toBeCloseTo(3 / 4, 1);
 });
+
+test("paketen står i en kolumn till vänster, billigast överst", async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 800 });
+  await page.goto("/");
+  await page.evaluate(() => {
+    const cards = Array.from({ length: 6 }, (_, i) => ({
+      id: `egen-b-${i}`,
+      name: `K${i}`,
+      rarity: "common"
+    }));
+    const set = { id: "egen-b", name: "Billigt", cards, nextCard: 7, priceOre: 1 };
+    localStorage.setItem("slaviska-sagner-set", JSON.stringify([set]));
+  });
+  await page.reload();
+  const packs = page.locator("#series article");
+  await expect(packs.first()).toContainText("Billigt");
+  const [first, second] = [await packs.nth(0).boundingBox(), await packs.nth(1).boundingBox()];
+  expect(second.x).toBe(first.x);
+  expect(second.y).toBeGreaterThan(first.y);
+  expect((await page.locator("#toploaders").boundingBox()).x).toBeGreaterThan(first.x + first.width);
+  await page.getByRole("button", { name: "Albumet" }).click();
+  await expect(page.locator("#series")).toBeHidden();
+});

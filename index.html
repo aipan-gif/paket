@@ -18,6 +18,9 @@
     <button data-view="ritual" id="nav-ritual" hidden>Ritualen</button>
   </nav>
   <p id="save-warning" role="alert" hidden>Spelet kan inte sparas just nu, troligen för att lagringen är full. Sälj dubbletter eller ta bort ett eget set.</p>
+  <div class="board">
+  <aside id="series" aria-label="Paket"></aside>
+  <div class="content">
   <p id="message" role="status"></p>
   <div id="reveal" hidden></div>
   <section id="shop-view">
@@ -26,7 +29,6 @@
       <button id="chest"></button>
       <button id="test-money" hidden></button>
     </div>
-    <div id="series" class="grid"></div>
     <article id="toploaders" class="row"></article>
     <p><button id="reset">Börja om</button> <button id="reset-confirm" hidden>Ja, radera allt</button></p>
   </section>
@@ -49,6 +51,8 @@
     <select id="sacrifice" aria-label="Offer"></select>
     <div id="coins"></div>
   </section>
+  </div>
+  </div>
 </main>
 <script type="module" src="src/main.js"></script>
 </body>
