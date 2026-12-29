@@ -23,3 +23,4 @@ select { max-width:100%; }
 .rare { color:var(--rare); } .epic { color:var(--epic); } .legendary { color:var(--legendary); } .warn { color:var(--accent); }
 .price { font-weight:600; font-variant-numeric:tabular-nums; }
 #combo { font-size:1.1rem; font-variant-numeric:tabular-nums; }
+.art { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; margin-bottom:8px; border-radius:3px; }

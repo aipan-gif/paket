@@ -4,7 +4,8 @@
 - src/config.js: alla justerbara värden
 - src/content/: kortkatalogen
 - src/engine/: reglerna. Rör aldrig skärm, nätverk eller lagring.
-- src/ui/ och style.css: allt som visas. Inga bilder, ramar eller CSS-konst.
+- src/ui/ och style.css: allt som visas. Inga ritade ramar eller CSS-konst.
+- assets/cards/: en bild per kort, se README.md där
 - src/main.js: kopplar ihop delarna, inga egna regler
 - tests/ och ui-tests/: tester
 

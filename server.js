@@ -6,7 +6,7 @@ import { join, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
-const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css" };
+const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp" };
 
 const url = "http://localhost:3000";
 // --open: öppna spelet i webbläsaren (används av Starta.bat på Windows).

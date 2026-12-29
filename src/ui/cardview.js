@@ -1,4 +1,4 @@
-// Ett kort som text och märken. Inga bilder.
+// Ett kort: bild om den finns, namn, märken och pris.
 import { config } from "../config.js";
 import { cardById, finishes, misprints, rarities, series, allCards } from "../content/catalog.js";
 import { applyBps, formatOre } from "../engine/money.js";
@@ -12,10 +12,20 @@ export function cardName(instance) {
   return instance.misprint === "swapped" ? allCards[(allCards.indexOf(card) + 13) % allCards.length].name : card.name;
 }
 
+// Bilden hämtas om den finns. Saknas den visas kortet utan, och vi frågar inte igen.
+const missing = new Set();
+function cardImage(cardId) {
+  if (missing.has(cardId)) return null;
+  const image = el("img", { className: "art", alt: "", loading: "lazy", src: `assets/cards/${cardId}.webp` });
+  image.onerror = () => { missing.add(cardId); image.remove(); };
+  return image;
+}
+
 export function cardFace(state, instance) {
   const { rarity, finish, misprint, sellPriceOre, isGodCard, seriesId, instanceId } = instance;
   const badge = (text, kind = "") => el("span", { className: `badge ${kind}`, textContent: text });
   return el("article", { className: "card" },
+    cardImage(instance.cardId),
     el("h3", { textContent: cardName(instance) }),
     el("p", { className: "sub", textContent: isGodCard ? "Gudakort" : series[seriesId].name }),
     el("p", {},

@@ -68,3 +68,24 @@ test("börja om kräver bekräftelse", async ({ page }) => {
   await page.locator("#reset-confirm").click();
   await expect(page.locator("#balance")).toHaveText("120,00 kr");
 });
+
+test("bilden visas när den finns, annars bara text", async ({ page }) => {
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
+  await page.route("**/assets/cards/*.webp", route => route.fulfill({ status: 404 }));
+  await page.route("**/assets/cards/sagor-7.webp", route => route.fulfill({ body: png, contentType: "image/png" }));
+  await page.goto("/");
+  await page.evaluate(async () => {
+    const { newGame } = await import("/src/engine/state.js");
+    const { addInstance } = await import("/src/engine/album.js");
+    const { createInstance } = await import("/src/engine/pack.js");
+    const { cardById } = await import("/src/content/catalog.js");
+    const s = newGame(Date.now());
+    for (const id of ["sagor-1", "sagor-7"]) addInstance(s, createInstance(s, cardById(id), { finish: "standard", misprint: null }));
+    localStorage.setItem("slaviska-sagner-1", JSON.stringify(s));
+  });
+  await page.reload();
+  await page.getByRole("button", { name: "Albumet" }).click();
+  await page.locator("#series-pick").selectOption("sagor");
+  await expect(page.locator("#pockets .card h3").first()).toHaveText("Eldfågeln");
+  await expect(page.locator("#pockets img")).toHaveCount(1);
+});

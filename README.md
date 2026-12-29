@@ -1,6 +1,6 @@
 # Slaviska Sägner: Kortsamling
 
-Köp paket ur sex serier, avtäck korten, fyll albumet och sälj dubbletter i följd för en kombobonus. En full serie ger ett forntida mynt som öppnar ett gudapaket. Bara låtsaspengar. Inga bilder: kort visas med text och märken.
+Köp paket ur sex serier, avtäck korten, fyll albumet och sälj dubbletter i följd för en kombobonus. En full serie ger ett forntida mynt som öppnar ett gudapaket. Bara låtsaspengar. Kort utan bild visas med text och märken. Hur bilder läggs till står i `assets/cards/README.md`.
 
 På Windows: dubbelklicka på `Starta.bat`. Annars `npm start`. Tester: `npm test`, gränssnittstester: `npm run test:ui` (kör först `npm install` och `npx playwright install chromium`). Balans: `npm run balans`.
 
