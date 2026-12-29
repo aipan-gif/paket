@@ -5,7 +5,7 @@ import { godCards } from "../src/content/catalog.js";
 import { baseCards, series } from "../src/content/library.js";
 import { newGame, parseSave, serialize } from "../src/engine/state.js";
 import { addInstance, excess, owned, tradeFor, mintCoins } from "../src/engine/album.js";
-import { botTick, upgradeBots } from "../src/engine/bots.js";
+import { botTick, buyingPaused, upgradeBots } from "../src/engine/bots.js";
 import { cashOut, comboBps, feed, settleExpired } from "../src/engine/combo.js";
 import { emptyChest, takeGift } from "../src/engine/income.js";
 import { applyBps, formatOre, spend, earn } from "../src/engine/money.js";
@@ -196,4 +196,20 @@ test("sparningen är kompakt, gamla sparningar läses och trasiga rader förkast
   const old = JSON.stringify({ ...s, schemaVersion: 1 });
   assert.deepEqual(parseSave(old, 0), s);
   assert.equal(parseSave(serialize(s).replace("[[1,", "[[-1,"), 0), null);
+});
+
+test("roboten slutar köpa när för många dubbletter väntar, och börjar igen", () => {
+  const s = newGame(0);
+  s.balanceOre = 10000000;
+  s.bots.level = 5;
+  s.bots.autoBuyEnabled = true;
+  const card = baseCards[0];
+  const add = () => addInstance(s, createInstance(s, card, { finish: "standard", misprint: null }));
+  for (let i = 0; i < config.bots.maxSpares; i++) add(); // ett behålls, så en dubblett under gränsen
+  assert.equal(buyingPaused(s), false);
+  add();
+  assert.equal(buyingPaused(s), true);
+  assert.equal(botTick(s).events.length, 0);
+  feed(s, excess(s)[0].instanceId, 0);
+  assert.equal(botTick(s).events[0].type, "bought");
 });

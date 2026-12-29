@@ -31,6 +31,7 @@ export const config = {
   bots: {
     upgradeOre: [30000, 60000, 120000, 250000, 500000],
     intervalMs: [0, 6000, 4500, 3200, 2200, 1500],
+    maxSpares: 300, // roboten köper inget mer när så många dubbletter väntar osålda
     unlocks: { autoOpen: 1, autoFeed: 2, autoBuy: 3 }
   },
   gift: 20000,

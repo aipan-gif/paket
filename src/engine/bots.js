@@ -9,6 +9,8 @@ import { done, fail } from "./result.js";
 
 export const unlocked = (state, kind) => state.bots.level >= config.bots.unlocks[kind];
 
+export const buyingPaused = state => excess(state).length >= config.bots.maxSpares;
+
 export function upgradeBots(state) {
   const price = config.bots.upgradeOre[state.bots.level];
   if (price === undefined) return fail("Robotarna har högsta nivån");
@@ -23,7 +25,7 @@ export function botTick(state, options = {}) {
   const run = result => events.push(...result.events);
   const ready = kind => unlocked(state, kind) && bots[`${kind}Enabled`];
   const waiting = () => Object.keys(state.packs).find(id => series[id] && state.packs[id] > 0);
-  if (ready("autoBuy") && !waiting()) run(buyPack(state, bots.buySeries));
+  if (ready("autoBuy") && !waiting() && !buyingPaused(state)) run(buyPack(state, bots.buySeries));
   if (ready("autoOpen") && waiting()) run(openPack(state, waiting(), options));
   if (ready("autoFeed")) {
     const card = excess(state, bots.keepFirst)[0];

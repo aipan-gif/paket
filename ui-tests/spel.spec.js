@@ -147,3 +147,27 @@ test("spelaren varnas när det inte går att spara", async ({ page }) => {
   await page.locator("#test-money").click();
   await expect(page.locator("#save-warning")).toBeVisible();
 });
+
+test("roboten säger till när köpen pausar", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(async () => {
+    const { config } = await import("/src/config.js");
+    const { newGame, serialize } = await import("/src/engine/state.js");
+    const { addInstance } = await import("/src/engine/album.js");
+    const { createInstance } = await import("/src/engine/pack.js");
+    const { baseCards } = await import("/src/content/library.js");
+    const s = newGame(Date.now());
+    s.bots.level = 3;
+    s.bots.autoBuyEnabled = true;
+    for (let i = 0; i <= config.bots.maxSpares; i++)
+      addInstance(s, createInstance(s, baseCards[0], { finish: "standard", misprint: null }));
+    localStorage.setItem("slaviska-sagner-1", serialize(s));
+  });
+  await page.reload();
+  await page.getByRole("button", { name: "Robotar" }).click();
+  await expect(page.locator("#bot-paused")).toContainText("Köpen pausar");
+  await page.locator("#autoBuy").click();
+  await expect(page.locator("#bot-paused")).toBeHidden();
+  await page.locator("#autoBuy").click();
+  await page.screenshot({ path: "test-results/robot.png" });
+});

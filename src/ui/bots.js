@@ -1,6 +1,6 @@
 import { config } from "../config.js";
 import { series } from "../content/library.js";
-import { unlocked } from "../engine/bots.js";
+import { buyingPaused, unlocked } from "../engine/bots.js";
 import { formatOre } from "../engine/money.js";
 import { $, el, button } from "./dom.js";
 
@@ -40,6 +40,12 @@ export function renderBots(state, actions) {
   });
   $("bots").replaceChildren(
     el("p", { textContent: status(bots.level) }),
+    el("p", {
+      id: "bot-paused",
+      role: "status",
+      hidden: !(bots.autoBuyEnabled && unlocked(state, "autoBuy") && buyingPaused(state)),
+      textContent: `Köpen pausar: ${config.bots.maxSpares} dubbletter eller fler väntar på att säljas.`
+    }),
     button(price === undefined ? "Högsta nivån" : `Uppgradera ${formatOre(price)}`, actions.upgrade, {
       id: "upgrade",
       disabled: price === undefined || state.balanceOre < price

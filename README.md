@@ -15,4 +15,6 @@ Spelaren kan göra egna set med 6–30 kort, rita eller importera bilder och del
 - `src/ui/`, `src/main.js`, `index.html`, `style.css`: det som visas
 - `tests/`, `ui-tests/`, `tools/balance.js`
 
+Roboten slutar köpa paket när 300 dubbletter väntar osålda, så att sparningen inte sväller av dem.
+
 Testknappen för pengar stängs av med `testMode.enabled: false`.
