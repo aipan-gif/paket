@@ -40,7 +40,7 @@ function render() {
   shop.render(state);
   // Bindaren väntar tills alla kort är vända, så att den inte avslöjar dem.
   if (!hidden) binder.show(state);
-  packs.render(state.coins, hidden > 0);
+  packs.render(state, hidden > 0);
   if (hidden) Object.assign($("sell"), { textContent: "Sälj dubbletter", disabled: true });
 }
 

@@ -10,7 +10,7 @@ Korten samlas i en bindare, som öppnas med knappen Bindaren och har en flik per
 
 Butiken har en egen knapp. Där köps toploaders, en eller tio åt gången. Sällsynta och legendariska kort kan sättas i dem från bindaren. De ändrar bara utseendet och kan flyttas. Priserna står i `src/config.js`.
 
-Sex samlingar med ett paket var, alla synliga från start. Varje kort har ett säljvärde efter sällsynthet och samling, och dubbletter säljs för att köpa nya paket. Byten mot saknade kort räknar bara dubbletter från lika dyra eller dyrare samlingar.
+Fem samlingar med ett paket var syns från start. Gudarna är hemliga: paketet och fliken dyker upp först när alla andra kort är hittade. Varje kort har ett säljvärde efter sällsynthet och samling, och dubbletter säljs för att köpa nya paket. Byten mot saknade kort räknar bara dubbletter från lika dyra eller dyrare samlingar.
 
 Ibland har ett kort tryckfel. Sådana hamnar under fliken Tryckfel och kan inte säljas.
 

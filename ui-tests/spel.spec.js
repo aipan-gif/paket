@@ -5,7 +5,7 @@ test.beforeEach(({ page }) => page.addInitScript(() => { Math.random = () => 0.5
 
 test("öppna paket, vänd korten och spara", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".pack")).toHaveCount(6);
+  await expect(page.locator(".pack:visible")).toHaveCount(5);
   await page.locator("#test-coins").click();
   await page.locator(".pack-garden").click();
   await expect(page.locator(".back")).toHaveCount(3);
@@ -102,4 +102,21 @@ test("tryckfel hamnar på egen flik och kan inte säljas", async ({ page }) => {
   await page.getByRole("button", { name: "Tryckfel", exact: true }).click();
   await expect(page.locator("#binder-title")).toHaveText("Tryckfel: 1 hittade");
   await expect(page.locator("#pockets .mis-spegelvand")).toHaveCount(1);
+});
+
+test("gudapaketet visas först när det sista kortet har vänts", async ({ page }) => {
+  await page.addInitScript(() => {
+    Math.random = () => 0.999; // ger Kosjtjej
+    const ids = ["domovoj", "bannik", "lesjij", "rusalka", "vodjanoj", "poludnitsa", "babajaga", "eldfageln", "zmej"];
+    localStorage.setItem("paketoppnaren-1", JSON.stringify(
+      { coins: 1000, owned: Object.fromEntries(ids.map(id => [id, 1])), chestAt: Date.now(), giftDay: "", opened: 0 }));
+  });
+  await page.goto("/");
+  await expect(page.locator(".pack-gudarna")).toBeHidden();
+  await page.locator(".pack-sagoriket").click();
+  await expect(page.locator(".pack-gudarna")).toBeHidden();
+  for (let i = 0; i < 3; i++) await page.locator(".back").first().click();
+  await expect(page.locator(".pack-gudarna")).toBeVisible();
+  await page.locator("#to-binder").click();
+  await expect(page.getByRole("button", { name: "Gudarna" })).toBeVisible();
 });

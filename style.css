@@ -67,3 +67,4 @@ dialog form { margin-top:10px; }
 .mis-forskjutet svg { filter:drop-shadow(7px 4px 0 var(--red)); }
 .mis-felfargad svg, .mis-felfargad svg .line { fill:#c2378f; stroke:#c2378f; }
 .mis-felfargad svg .line { fill:none; }
+.pack[hidden] { display:none; }

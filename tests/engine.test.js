@@ -4,6 +4,7 @@ import { config } from "../src/config.js";
 import { cards } from "../src/content/cards.js";
 import { drawPack } from "../src/engine/pack.js";
 import { newGame, openPack, sellSpares, tradeFor, spares, sparesValue } from "../src/engine/game.js";
+import { isUnlocked } from "../src/engine/unlock.js";
 import { chestCoins, emptyChest, takeGift } from "../src/engine/money.js";
 
 const minute = 60000;
@@ -78,4 +79,15 @@ test("testmynt kan läggas till om och om igen, men inte när testläget är av"
   config.testMode.enabled = false;
   assert.equal(addTestCoins(s).ok, false);
   config.testMode.enabled = true;
+});
+
+test("gudarna är hemliga tills alla andra kort är hittade", () => {
+  const owned = Object.fromEntries(cards.filter(c => c.set !== "gudarna").map(c => [c.id, 1]));
+  delete owned.kosjtjej;
+  const s = { ...newGame(0), coins: 2000, owned };
+  assert.equal(isUnlocked(s, "gudarna"), false);
+  assert.equal(openPack(s, "gudarna", () => 0.5).ok, false);
+  assert.equal(tradeFor(s, "perun").reason, "Kortet finns inte ännu");
+  s.owned.kosjtjej = 1;
+  assert.equal(openPack(s, "gudarna", () => 0.5).ok, true);
 });

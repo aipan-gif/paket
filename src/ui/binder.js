@@ -3,6 +3,7 @@ import { config } from "../config.js";
 import { cards, misprints, rarities, sets } from "../content/cards.js";
 import { binderPage, misprintPage } from "../engine/binder.js";
 import { spares } from "../engine/game.js";
+import { isUnlocked } from "../engine/unlock.js";
 import { $, el } from "./dom.js";
 import { art } from "./art.js";
 import { cardFace } from "./cardview.js";
@@ -53,7 +54,8 @@ export function createBinder(actions) {
     const errors = set === "tryckfel";
     const view = errors ? misprintPage(shown, cards, page) : binderPage(shown, cards, set, page);
     page = view.page;
-    $("tabs").replaceChildren(...Object.entries({ ...sets, tryckfel: "Tryckfel" }).map(([id, name]) => {
+    $("tabs").replaceChildren(...Object.entries({ ...sets, tryckfel: "Tryckfel" })
+      .filter(([id]) => id === "tryckfel" || isUnlocked(shown, id)).map(([id, name]) => {
       const tab = el("button", { textContent: name, ariaPressed: String(id === set) });
       tab.onclick = () => { set = id; page = 0; draw(); };
       return tab;

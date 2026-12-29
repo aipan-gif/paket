@@ -15,7 +15,8 @@ export const config = {
     vattnet: { price: 150, cards: 3, factor: 3 },
     falten: { price: 250, cards: 3, factor: 1 },
     sagoriket: { price: 400, cards: 3, factor: 5 },
-    gudarna: { price: 1000, cards: 3, factor: 3 }
+    // secret: osynligt tills alla andra samlingar är fulla.
+    gudarna: { price: 1000, cards: 3, factor: 3, secret: true }
   },
   // Vikter för sällsynthet, per kort som dras.
   weights: { vanlig: 70, ovanlig: 22, sallsynt: 6, legendarisk: 2 },

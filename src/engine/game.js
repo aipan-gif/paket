@@ -2,6 +2,7 @@
 import { config } from "../config.js";
 import { cards } from "../content/cards.js";
 import { drawPack } from "./pack.js";
+import { isUnlocked } from "./unlock.js";
 import { done, fail } from "./money.js";
 
 export const newGame = now => ({ coins: config.startCoins, owned: {}, chestAt: now, giftDay: "", opened: 0, toploaders: 0, loaded: {}, misprints: {} });
@@ -19,6 +20,7 @@ export const sparesValue = state => cards
 // Tryckfel sparas för sig. De kan varken säljas eller bytas bort.
 export function openPack(state, set, rng) {
   const pack = config.packs[set];
+  if (!isUnlocked(state, set)) return fail("Paketet finns inte ännu");
   if (state.coins < pack.price) return fail("Du har inte råd med paketet");
   state.coins -= pack.price;
   state.opened += 1;
@@ -43,6 +45,7 @@ export function sellSpares(state) {
 // så att billiga paket inte ger de finaste korten. De minst värda går åt först.
 export function tradeFor(state, id) {
   const wanted = card(id);
+  if (!isUnlocked(state, wanted.set)) return fail("Kortet finns inte ännu");
   if (count(state, id)) return fail("Du har redan kortet");
   const minPrice = config.packs[wanted.set].price;
   let left = config.tradeCost[wanted.rarity];
