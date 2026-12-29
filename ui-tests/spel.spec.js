@@ -171,3 +171,22 @@ test("roboten säger till när köpen pausar", async ({ page }) => {
   await page.locator("#autoBuy").click();
   await page.screenshot({ path: "test-results/robot.png" });
 });
+
+test("stående kortbilder visas hela", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(async () => {
+    const { newGame, serialize } = await import("/src/engine/state.js");
+    const { addInstance } = await import("/src/engine/album.js");
+    const { createInstance } = await import("/src/engine/pack.js");
+    const { cardById } = await import("/src/content/library.js");
+    const s = newGame(Date.now());
+    addInstance(s, createInstance(s, cardById("bogatyrer-1"), { finish: "standard", misprint: null }));
+    localStorage.setItem("slaviska-sagner-1", serialize(s));
+  });
+  await page.reload();
+  await page.getByRole("button", { name: "Albumet" }).click();
+  const art = page.locator("#pockets .art").first();
+  await expect.poll(() => art.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+  const { width, height } = await art.boundingBox();
+  expect(width / height).toBeCloseTo(3 / 4, 1);
+});

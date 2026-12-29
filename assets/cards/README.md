@@ -1,6 +1,6 @@
 # Kortbilder
 
-Lägg bilden här med kortets id som filnamn, till exempel `sagor-1.webp`. Liggande 4:3, ungefär 800 × 600, WebP, runt 100 kB. Kort utan bild visas som vanligt. Använd bara bilder som du får använda.
+Lägg bilden här med kortets id som filnamn, till exempel `sagor-1.webp`. Stående 3:4, ungefär 600 × 800, WebP, runt 100 kB. Hela bilden visas. Kort utan bild visas som vanligt. Använd bara bilder som du får använda.
 
 ## Kievrikets Bogatyrer
 
