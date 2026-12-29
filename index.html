@@ -19,8 +19,20 @@
     <p id="message" role="status"></p>
     <div id="table" class="grid"></div>
   </section>
-  <h2 id="album-title">Albumet</h2>
-  <div id="album" class="grid"></div>
+  <section class="binder" aria-label="Kortbindare">
+    <div id="tabs" class="tabs"></div>
+    <h2 id="binder-title">Bindaren</h2>
+    <div id="pockets" class="pockets"></div>
+    <div class="pager">
+      <button id="prev" aria-label="Föregående sida">‹</button>
+      <span id="page-number"></span>
+      <button id="next" aria-label="Nästa sida">›</button>
+    </div>
+  </section>
+  <dialog id="detail">
+    <div id="detail-body"></div>
+    <form method="dialog"><button>Stäng</button></form>
+  </dialog>
 </main>
 <script type="module" src="src/main.js"></script>
 </body>

@@ -5,10 +5,10 @@ test("öppna paket, vänd korten och spara", async ({ page }) => {
   await page.locator("#open").click();
   await expect(page.locator(".back")).toHaveCount(3);
   await expect(page.locator("#open")).toBeDisabled();
-  await expect(page.locator("#album .missing")).toHaveCount(4);
+  await expect(page.locator("#pockets .missing")).toHaveCount(4);
   for (let i = 0; i < 3; i++) await page.locator(".back").first().click();
   await expect(page.locator("#table .card")).toHaveCount(3);
-  await expect(page.locator("#album .missing")).not.toHaveCount(4);
+  await expect(page.locator("#pockets .missing")).not.toHaveCount(4);
   await page.reload();
   await expect(page.locator("#coins")).toHaveText("200");
 });
@@ -26,8 +26,23 @@ test("kistan, försäljning och byte", async ({ page }) => {
   await page.goto("/");
   await page.locator("#chest").click();
   await expect(page.locator("#coins")).toHaveText("20");
+  await page.locator("#pockets .missing.ovanlig").click();
   await page.getByRole("button", { name: "Byt 8 dubbletter" }).click();
-  await expect(page.locator("#album-title")).toContainText("2 av 4");
+  await expect(page.locator("#binder-title")).toContainText("2 av 4");
   await page.locator("#sell").click();
   await expect(page.locator("#coins")).toHaveText("30");
+});
+
+test("fickan visar kortet stort", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("paketoppnaren-1", JSON.stringify(
+    { coins: 0, owned: { zmej: 1 }, chestAt: Date.now(), giftDay: "", opened: 0 })));
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/");
+  await expect(page.locator("#pockets > *")).toHaveCount(9);
+  await expect(page.locator("#next")).toBeDisabled();
+  const color = locator => locator.evaluate(node => getComputedStyle(node).borderTopColor);
+  expect(await color(page.locator("#pockets .sallsynt"))).not.toBe(await color(page.locator("#pockets .vanlig")));
+  await page.getByRole("button", { name: /Zmej/ }).click();
+  await expect(page.locator("#detail")).toContainText("Dobrynja");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });

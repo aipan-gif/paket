@@ -27,3 +27,20 @@ button:focus-visible { outline:3px solid var(--sallsynt); }
 @media (prefers-reduced-motion: reduce) { .back:not(.vanlig) { animation:none; box-shadow:0 0 16px 4px var(--frame); } }
 .missing { display:flex; flex-direction:column; justify-content:center; align-items:center; border-style:dashed; }
 .missing b { font-size:3rem; color:var(--frame); }
+
+/* Bindaren: flikar, en sida med fickor och det stora kortet. */
+.tabs { display:flex; gap:4px; overflow-x:auto; margin-top:1.5rem; }
+.tabs button { white-space:nowrap; border-bottom:0; }
+.tabs [aria-pressed="true"] { background:var(--red); color:var(--paper); }
+.binder h2 { border-top:6px double var(--red); margin:0; padding:.6rem 0; font-size:1.2rem; }
+.pockets { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; max-width:30rem; margin:auto; }
+.pocket { aspect-ratio:5/7; min-width:0; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:4px; padding:6px; border:3px solid var(--frame, var(--vanlig)); overflow-wrap:anywhere; font-size:.85rem; }
+.pocket svg { width:100%; max-height:60%; fill:var(--ink); }
+.pocket .cut { fill:var(--paper); } .pocket .line { fill:none; stroke:var(--ink); stroke-width:3; } .pocket .thick { stroke-width:7; }
+.pocket.missing { border-style:dashed; background:transparent; }
+.pocket.missing b { font-size:2rem; }
+.empty { aspect-ratio:5/7; border:1px dashed var(--vanlig); opacity:.4; }
+.pager { display:flex; justify-content:center; align-items:center; gap:1rem; margin-top:12px; font-variant-numeric:tabular-nums; }
+dialog { width:min(17rem, 85vw); padding:12px; background:var(--bg); color:var(--ink); border:2px solid var(--ink); text-align:center; }
+dialog::backdrop { background:rgb(0 0 0 / .6); }
+dialog form { margin-top:10px; }

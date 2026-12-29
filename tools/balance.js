@@ -4,11 +4,12 @@ import { cards } from "../src/content/cards.js";
 import { newGame, openPack, sellSpares, tradeFor, count } from "../src/engine/game.js";
 
 const runs = 5000;
+const wanted = cards.filter(c => c.set === config.packs.sagor.set);
 function packsToFill(trade) {
   const state = { ...newGame(0), coins: Infinity };
-  while (cards.some(c => !count(state, c.id))) {
+  while (wanted.some(c => !count(state, c.id))) {
     openPack(state, "sagor");
-    if (trade) for (const c of cards) if (!count(state, c.id)) tradeFor(state, c.id);
+    if (trade) for (const c of wanted) if (!count(state, c.id)) tradeFor(state, c.id);
   }
   return state.opened;
 }

@@ -1,6 +1,7 @@
 // Alla justerbara siffror. Inget annat ställe får ha egna.
 export const config = {
   startCoins: 300,
+  binder: { pocketsPerPage: 9 },
   dailyGift: 200,
   chest: { coinsPerStep: 10, stepMinutes: 5, max: 200 },
   packs: {

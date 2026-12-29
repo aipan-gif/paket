@@ -4,4 +4,6 @@
 
 På Windows: dubbelklicka på `Starta.bat`. Annars `npm start`. Tester: `npm test`, gränssnittstester: `npm run test:ui` (kör först `npm install` och `npx playwright install chromium`). Balans: `npm run balans`.
 
+Korten samlas i en bindare med en flik per samling och nio fickor per sida (ändras i `src/config.js`). Klicka på en ficka för att läsa kortet eller byta till dig det. Nya kort läggs i `src/content/sets/`, så tillkommer sidor av sig själva. Ett kort utan eget motiv i `src/ui/art.js` får en stjärna.
+
 Prototypen har samlingen Sagoriket och ett paket. Siffrorna i `src/config.js` är förslag. Kortbilderna är platshållare.

@@ -4,18 +4,19 @@ import { newGame, openPack, sellSpares, tradeFor } from "./engine/game.js";
 import { emptyChest, takeGift } from "./engine/money.js";
 import { load, save } from "./ui/storage.js";
 import { renderShop } from "./ui/shop.js";
-import { renderAlbum } from "./ui/album.js";
+import { createBinder } from "./ui/binder.js";
 import { cardBack } from "./ui/cardview.js";
 import { $ } from "./ui/dom.js";
 
 const state = load(newGame(Date.now()));
 const today = () => new Date().toLocaleDateString("sv-SE");
 let hidden = 0; // kort som ännu inte vänts
+const binder = createBinder(id => act(tradeFor(state, id)));
 
 function render() {
   renderShop(state, Date.now(), today());
-  // Albumet väntar tills alla kort är vända, så att det inte avslöjar dem.
-  if (!hidden) renderAlbum(state, id => act(tradeFor(state, id)));
+  // Bindaren väntar tills alla kort är vända, så att den inte avslöjar dem.
+  if (!hidden) binder.show(state);
   $("open").disabled ||= hidden > 0;
   if (hidden) Object.assign($("sell"), { textContent: "Sälj dubbletter", disabled: true });
 }
@@ -29,6 +30,7 @@ function act(result) {
 $("open").onclick = () => {
   const result = openPack(state, "sagor");
   if (result.ok) {
+    binder.lock();
     hidden = result.events.length;
     $("table").replaceChildren(...result.events.map(event =>
       cardBack(cards.find(c => c.id === event.id), event.isNew ? "Ny!" : "Dubblett",
